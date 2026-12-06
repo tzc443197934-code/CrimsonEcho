@@ -1,0 +1,212 @@
+
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[RequireComponent(typeof(Rigidbody2D))]
+public class PlayerMovement : MonoBehaviour
+{
+    [Header("Movement Settings")]
+
+    // 普通移动速度
+    [SerializeField] private float moveSpeed = 5f;
+
+    [Header("Dash Settings")]
+
+    // 冲刺速度、持续时间和冷却时间
+    [SerializeField] private float dashSpeed = 18f;
+    [SerializeField] private float dashDuration = 0.15f;
+    [SerializeField] private float dashCooldown = 1.2f;
+
+    [Header("Dash Visual")]
+
+    // 冲刺期间的角色颜色
+    [SerializeField] private Color dashColor = Color.white;
+
+    private Rigidbody2D rb;
+    private PlayerAim playerAim;
+    private SpriteRenderer spriteRenderer;
+
+    // 普通移动方向与冲刺方向
+    private Vector2 movement;
+    private Vector2 dashDirection;
+
+    // 冲刺剩余时间与冷却剩余时间
+    private float dashTimer;
+    private float cooldownTimer;
+
+    private bool dashRequested;
+    private Color originalColor;
+
+    // 对外提供冲刺状态
+    public bool IsDashing { get; private set; }
+
+    // 无敌状态，供后续伤害系统读取
+    public bool IsInvincible => IsDashing;
+
+    // 是否可以再次冲刺
+    public bool CanDash =>
+        !IsDashing &&
+        !dashRequested &&
+        cooldownTimer <= 0f;
+
+    // 剩余冷却时间，供后续UI读取
+    public float DashCooldownRemaining => cooldownTimer;
+
+    private void Awake()
+    {
+        // 获取玩家已有的组件
+        rb = GetComponent<Rigidbody2D>();
+        playerAim = GetComponent<PlayerAim>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
+
+        // 保存角色原本的颜色
+        if (spriteRenderer != null)
+            originalColor = spriteRenderer.color;
+    }
+
+    private void Update()
+    {
+        // 更新冲刺冷却时间
+        cooldownTimer = Mathf.Max(
+            0f,
+            cooldownTimer - Time.deltaTime
+        );
+
+        ReadMovementInput();
+
+        Keyboard keyboard = Keyboard.current;
+
+        // 检测空格键是否刚刚按下
+        if (keyboard != null &&
+            keyboard.spaceKey.wasPressedThisFrame &&
+            CanDash &&
+            Time.timeScale > 0f)
+        {
+            RequestDash();
+        }
+    }
+
+    private void ReadMovementInput()
+    {
+        movement = Vector2.zero;
+
+        Keyboard keyboard = Keyboard.current;
+
+        if (keyboard == null)
+            return;
+
+        // 读取 WASD 方向输入
+        if (keyboard.wKey.isPressed)
+            movement.y += 1;
+
+        if (keyboard.sKey.isPressed)
+            movement.y -= 1;
+
+        if (keyboard.dKey.isPressed)
+            movement.x += 1;
+
+        if (keyboard.aKey.isPressed)
+            movement.x -= 1;
+
+        // 防止斜向移动速度过快
+        movement = movement.normalized;
+    }
+
+    private void RequestDash()
+    {
+        // 移动时优先沿移动方向冲刺
+        if (movement.sqrMagnitude > 0.01f)
+        {
+            dashDirection = movement;
+        }
+        // 静止时沿鼠标瞄准方向冲刺
+        else if (playerAim != null)
+        {
+            dashDirection = playerAim.AimDirection;
+        }
+        else
+        {
+            dashDirection = Vector2.right;
+        }
+
+        dashDirection = dashDirection.normalized;
+
+        // 将冲刺请求交给物理更新处理
+        dashRequested = true;
+    }
+
+    private void StartDash()
+    {
+        dashRequested = false;
+
+        // 激活冲刺状态与无敌状态
+        IsDashing = true;
+
+        dashTimer = dashDuration;
+        cooldownTimer = dashCooldown;
+
+        // 改变颜色，提供基础视觉反馈
+        if (spriteRenderer != null)
+            spriteRenderer.color = dashColor;
+    }
+
+    private void EndDash()
+    {
+        // 结束冲刺并恢复原本的颜色
+        IsDashing = false;
+        dashTimer = 0f;
+
+        if (spriteRenderer != null)
+            spriteRenderer.color = originalColor;
+    }
+
+    private void FixedUpdate()
+    {
+        // 在物理更新中正式开始冲刺
+        if (dashRequested)
+            StartDash();
+
+        if (IsDashing)
+        {
+            // 上一次物理更新已完成最后一段冲刺
+            if (dashTimer <= 0f)
+            {
+                EndDash();
+            }
+            else
+            {
+                // 控制最后一步的距离，避免超出持续时间
+                float stepTime = Mathf.Min(
+                    dashTimer,
+                    Time.fixedDeltaTime
+                );
+
+                float stepRatio =
+                    stepTime / Time.fixedDeltaTime;
+
+                rb.linearVelocity =
+                    dashDirection * dashSpeed * stepRatio;
+
+                dashTimer = Mathf.Max(
+                    0f,
+                    dashTimer - stepTime
+                );
+
+                return;
+            }
+        }
+
+        // 非冲刺状态下正常移动
+        rb.linearVelocity = movement * moveSpeed;
+    }
+
+    private void OnDisable()
+    {
+        // 对象被禁用时清除冲刺状态
+        dashRequested = false;
+        EndDash();
+
+        if (rb != null)
+            rb.linearVelocity = Vector2.zero;
+    }
+}
