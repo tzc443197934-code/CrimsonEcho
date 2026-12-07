@@ -3,7 +3,7 @@
 
 ![Unity](https://img.shields.io/badge/Engine-Unity-black)
 ![C%23](https://img.shields.io/badge/Language-C%23-512BD4)
-![Version](https://img.shields.io/badge/Version-v0.1.0-blue)
+![Version](https://img.shields.io/badge/Version-v0.2.0-blue)
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
 
 ## Project Overview | 项目概述
