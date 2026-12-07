@@ -126,6 +126,10 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        // 战斗暂停期间，不处理玩家移动和冲刺输入
+        if (Time.timeScale <= 0f)
+            return;
+
         // 更新冲刺冷却时间
         cooldownTimer = Mathf.Max(
             0f,

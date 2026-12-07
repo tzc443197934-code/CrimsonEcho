@@ -16,31 +16,31 @@ MonoBehaviour:
   className: 
   description: 
   baseStats:
-    maxHealth: 150
-    attackPower: 20
-    defense: 12
-    maxMana: 0
-    baseAttackInterval: 0.65
+    maxHealth: 90
+    attackPower: 30
+    defense: 3
+    maxMana: 100
+    baseAttackInterval: 1
     attackSpeed: 1
     attackSpeedCap: 2.5
-    criticalChance: 0.2
+    criticalChance: 0.15
     criticalDamage: 1.6
-    attackRange: 1.8
-    attackAngle: 100
+    attackRange: 6
+    attackAngle: 0
     moveSpeed: 5
     dashSpeed: 18
     dashDuration: 0.15
     dashCooldown: 1.2
     healthRegeneration: 0
-    manaRegeneration: 0
-    lifeSteal: 0.05
+    manaRegeneration: 3
+    lifeSteal: 0
     damageReduction: 0
     skillCooldownReduction: 0
     dashCooldownReduction: 0
     manaCostReduction: 0
-  level50Health: 840
-  level50Attack: 192
-  level50Defense: 83
-  level50Mana: 0
+  level50Health: 321
+  level50Attack: 227
+  level50Defense: 32
+  level50Mana: 332
   level50AttackSpeedBonus: 0
-  manaRegenPer10Levels: 0
+  manaRegenPer10Levels: 0.5

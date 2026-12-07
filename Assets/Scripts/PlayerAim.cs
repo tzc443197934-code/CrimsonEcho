@@ -19,6 +19,10 @@ public class PlayerAim : MonoBehaviour
 
     private void LateUpdate()
     {
+        // 战斗暂停期间，停止更新角色瞄准方向
+        if (Time.timeScale <= 0f)
+            return;
+
         if (mainCamera == null ||
             aimPivot == null ||
             Mouse.current == null)

@@ -127,6 +127,83 @@ public class PlayerSaveManager : MonoBehaviour
         return success;
     }
 
+    // 提交备战阶段的残响携带配置
+    public bool CommitEchoLoadout(
+        EchoProgressData newEchoData)
+    {
+        // 不允许在初始化前或读档期间修改存档
+        if (!initialized
+            || isLoading
+            || saveSuspended
+            || newEchoData == null
+            || playerProgression == null
+            || playerStats == null
+            || !playerStats.IsInitialized)
+        {
+            return false;
+        }
+
+        // 存在未处理的残响奖励时，
+        // 不允许进入备战配置提交
+        if (playerProgression.PendingEchoRewards > 0)
+        {
+            return false;
+        }
+
+        EchoProgressData currentData =
+            playerProgression.EchoData;
+
+        // 创建当前玩家数据快照
+        PlayerSaveData snapshot =
+            playerProgression.CreateSaveData();
+
+        // 只修改携带列表
+        // 不修改收藏、抽取记录和其他成长数据
+        currentData.equippedEchoIds =
+            new System.Collections.Generic.List<string>(
+                newEchoData.equippedEchoIds
+            );
+
+        snapshot.echoProgressData =
+            currentData.Clone();
+
+        // 先保存到磁盘
+        // 如果保存失败，则不改变运行时数据
+        if (!SaveSystem.Save(snapshot))
+        {
+            Debug.LogError(
+                "Failed to save Echo loadout."
+            );
+
+            return false;
+        }
+
+        // 应用新配置时暂停重复自动保存
+        isLoading = true;
+
+        try
+        {
+            playerProgression.ApplySavedEchoData(
+                snapshot
+            );
+        }
+        finally
+        {
+            isLoading = false;
+        }
+
+        if (showDebugLog)
+        {
+            Debug.Log(
+                $"Echo Loadout Saved | " +
+                $"Equipped: " +
+                $"{currentData.equippedEchoIds.Count}"
+            );
+        }
+
+        return true;
+    }
+
     // 读取并恢复玩家数据
     private bool LoadGame()
     {
@@ -212,6 +289,80 @@ public class PlayerSaveManager : MonoBehaviour
         }
 
         return null;
+    }
+
+    // 提交一次完整的残响数据变更
+    // 先保存，成功后再更新运行时数据
+    public bool CommitEchoTransaction(
+        EchoProgressData newEchoData,
+        int rewardLevel,
+        bool consumeReward
+    )
+    {
+        if (!initialized
+            || isLoading
+            || saveSuspended
+            || newEchoData == null)
+        {
+            return false;
+        }
+
+        // 获取独立的玩家数据快照
+        PlayerSaveData snapshot =
+            playerProgression.CreateSaveData();
+
+        // 必须存在本次奖励
+        // 并且按照最早奖励等级依次处理
+        if (snapshot.pendingEchoRewardLevels.Count == 0
+            || snapshot.pendingEchoRewardLevels[0]
+                != rewardLevel)
+        {
+            return false;
+        }
+
+        snapshot.echoProgressData =
+            newEchoData.Clone();
+
+        // 完成领取时消耗对应资格
+        if (consumeReward)
+        {
+            snapshot.pendingEchoRewardLevels.RemoveAt(0);
+        }
+
+        // 写入失败时不改变运行中的玩家数据
+        if (!SaveSystem.Save(snapshot))
+        {
+            Debug.LogError(
+                "Echo transaction save failed."
+            );
+
+            return false;
+        }
+
+        // 避免刷新UI时再次触发自动存档
+        isLoading = true;
+
+        try
+        {
+            playerProgression.ApplySavedEchoData(
+                snapshot
+            );
+        }
+        finally
+        {
+            isLoading = false;
+        }
+
+        if (showDebugLog)
+        {
+            Debug.Log(
+                $"Echo transaction saved | " +
+                $"Reward Lv.{rewardLevel} | " +
+                $"Consumed: {consumeReward}"
+            );
+        }
+
+        return true;
     }
 
     // 游戏退出时进行最后一次保存

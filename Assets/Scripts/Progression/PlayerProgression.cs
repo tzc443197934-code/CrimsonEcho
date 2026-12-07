@@ -14,6 +14,15 @@ public class PlayerProgression : MonoBehaviour
 
     [Header("Runtime Information")]
 
+    [Header("Campaign Progression")]
+    [SerializeField]
+    private CampaignProgressData campaignProgressData =
+    new CampaignProgressData();
+
+    // 对外提供关卡进度副本
+    public CampaignProgressData CampaignData =>
+        campaignProgressData.Clone();
+
     // 当前升级所需经验
     [SerializeField]
     private int requiredExperience;
@@ -23,6 +32,16 @@ public class PlayerProgression : MonoBehaviour
     [SerializeField]
     private List<int> pendingEchoRewardLevels =
         new List<int>();
+
+    [Header("Echo Progression")]
+
+    [SerializeField]
+    private EchoProgressData echoProgressData =
+    new EchoProgressData();
+
+    // 返回残响数据的副本，避免外部直接修改
+    public EchoProgressData EchoData =>
+        echoProgressData.Clone();
 
     private PlayerStats playerStats;
 
@@ -185,11 +204,14 @@ public class PlayerProgression : MonoBehaviour
     }
 
     // 生成当前玩家的成长数据快照
+    // 创建完整的玩家成长数据快照
     public PlayerSaveData CreateSaveData()
     {
         return new PlayerSaveData
         {
             saveVersion = SaveSystem.CurrentSaveVersion,
+
+            campaignProgressData = campaignProgressData.Clone(),
 
             characterClass = playerStats.CurrentClass,
 
@@ -198,8 +220,47 @@ public class PlayerProgression : MonoBehaviour
             currentExperience = currentExperience,
 
             pendingEchoRewardLevels =
-                new List<int>(pendingEchoRewardLevels)
+                new List<int>(pendingEchoRewardLevels),
+
+            echoProgressData =
+                echoProgressData.Clone()
         };
+    }
+
+    // 在保存成功后更新关卡通关记录
+    public bool TryCommitStageClear(string stageId)
+    {
+        if (string.IsNullOrEmpty(stageId))
+            return false;
+
+        // 已经记录过，不重复写入
+        if (campaignProgressData.IsCleared(stageId))
+            return true;
+
+        // 创建新的关卡进度副本
+        CampaignProgressData updatedProgress =
+            campaignProgressData.Clone();
+
+        updatedProgress.MarkCleared(stageId);
+
+        // 生成包含等级、经验和残响的完整存档
+        PlayerSaveData saveData = CreateSaveData();
+
+        saveData.campaignProgressData =
+            updatedProgress.Clone();
+
+        // 只有存档成功才确认新的通关进度
+        if (!SaveSystem.Save(saveData))
+        {
+            Debug.LogError("Failed to save stage progress.");
+            return false;
+        }
+
+        campaignProgressData = updatedProgress;
+
+        Debug.Log($"Stage Cleared: {stageId}");
+
+        return true;
     }
 
     // 根据存档恢复玩家成长数据
@@ -209,6 +270,12 @@ public class PlayerProgression : MonoBehaviour
     {
         if (data == null)
             return;
+
+        // 恢复关卡进度，兼容旧版本存档
+        campaignProgressData =
+            data.campaignProgressData != null
+                ? data.campaignProgressData.Clone()
+                : new CampaignProgressData();
 
         if (playerStats == null)
         {
@@ -244,11 +311,41 @@ public class PlayerProgression : MonoBehaviour
                 data.pendingEchoRewardLevels
             );
         }
-
+        // 兼容尚未包含残响数据的旧存档
+        echoProgressData =
+            data.echoProgressData != null
+            ? data.echoProgressData.Clone()
+            : new EchoProgressData();
         // 通知经验条UI刷新
         NotifyExperienceChanged();
     }
     // 以下为开发阶段使用的测试功能
+
+    // 应用已经成功写入存档的残响数据
+    public void ApplySavedEchoData(
+        PlayerSaveData data
+    )
+    {
+        if (data == null
+            || data.echoProgressData == null)
+        {
+            return;
+        }
+
+        // 恢复残响收藏与抽取历史
+        echoProgressData =
+            data.echoProgressData.Clone();
+
+        // 同步剩余残响抽取资格
+        pendingEchoRewardLevels.Clear();
+
+        pendingEchoRewardLevels.AddRange(
+            data.pendingEchoRewardLevels
+        );
+
+        // 通知UI刷新
+        NotifyExperienceChanged();
+    }
 
     [ContextMenu("Debug/Add 100 EXP")]
     private void DebugAdd100Experience()

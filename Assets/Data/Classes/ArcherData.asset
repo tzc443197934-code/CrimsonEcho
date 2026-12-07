@@ -12,35 +12,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa2afddc9ddb6f3459362077a133bf72, type: 3}
   m_Name: ArcherData
   m_EditorClassIdentifier: Assembly-CSharp::ClassDefinition
-  characterClass: 0
-  className: 
-  description: 
+  characterClass: 1
+  className: Archer
+  description: "\u4F9D\u9760\u8FDC\u7A0B\u653B\u51FB\u548C\u653B\u901F\u8FDB\u884C\u6301\u7EED\u8F93\u51FA"
   baseStats:
-    maxHealth: 150
-    attackPower: 20
-    defense: 12
+    maxHealth: 110
+    attackPower: 16
+    defense: 5
     maxMana: 0
-    baseAttackInterval: 0.65
+    baseAttackInterval: 0.55
     attackSpeed: 1
     attackSpeedCap: 2.5
-    criticalChance: 0.2
-    criticalDamage: 1.6
-    attackRange: 1.8
-    attackAngle: 100
+    criticalChance: 0.1
+    criticalDamage: 1.8
+    attackRange: 7
+    attackAngle: 0
     moveSpeed: 5
     dashSpeed: 18
     dashDuration: 0.15
     dashCooldown: 1.2
     healthRegeneration: 0
     manaRegeneration: 0
-    lifeSteal: 0.05
+    lifeSteal: 0
     damageReduction: 0
     skillCooldownReduction: 0
     dashCooldownReduction: 0
     manaCostReduction: 0
-  level50Health: 840
-  level50Attack: 192
-  level50Defense: 83
+  level50Health: 440
+  level50Attack: 170
+  level50Defense: 48
   level50Mana: 0
-  level50AttackSpeedBonus: 0
+  level50AttackSpeedBonus: 0.4
   manaRegenPer10Levels: 0

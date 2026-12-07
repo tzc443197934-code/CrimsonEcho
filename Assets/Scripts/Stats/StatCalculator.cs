@@ -416,11 +416,9 @@ public static class StatCalculator
             stats.manaCostReduction, 0f, 0.4f
         );
 
-        // 基础数值统一取整
-        stats.maxHealth = Mathf.Round(stats.maxHealth);
-        stats.attackPower = Mathf.Round(stats.attackPower);
-        stats.defense = Mathf.Round(stats.defense);
-        stats.maxMana = Mathf.Round(stats.maxMana);
+        // 基础属性保留浮点精度，不进行取整
+        // 避免等级成长及残响百分比增幅产生精度损失
+        // 小数位数统一由 UI 显示层负责处理
     }
 
     // 获取最终普通攻击间隔

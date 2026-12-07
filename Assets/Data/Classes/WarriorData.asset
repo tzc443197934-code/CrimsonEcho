@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: WarriorData
   m_EditorClassIdentifier: Assembly-CSharp::ClassDefinition
   characterClass: 0
-  className: 
-  description: 
+  className: Warrior
+  description: "\u8FD1\u6218\u5747\u8861\u578B\u804C\u4E1A\uFF0C\u62E5\u6709\u8F83\u5F3A\u7684\u751F\u5B58\u4E0E\u7EED\u822A\u80FD\u529B"
   baseStats:
     maxHealth: 150
     attackPower: 20

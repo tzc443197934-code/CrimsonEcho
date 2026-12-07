@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdf1c9aca787e7d48bee16c8dfa21dcd, type: 3}
+  m_Name: Echo_Bloodthirst_I
+  m_EditorClassIdentifier: Assembly-CSharp::EchoDefinition
+  echoId: warrior_bloodthirst_1
+  echoName: "\u9C9C\u8840\u6E34\u671B I"
+  englishName: Bloodthirst I
+  description: 'Gain up to 50% Attack Power based on missing health,
+
+    using a
+    quadratic scaling curve.'
+  icon: {fileID: 0}
+  echoType: 1
+  rarity: 1
+  category: 0
+  requiredClass: 0
+  archetypes: 0b000000
+  acquisitionType: 0
+  minimumLevel: 3
+  drawWeight: 1
+  canBeDrawn: 1
+  seriesId: warrior_bloodthirst
+  tier: 1
+  prerequisites: []
+  conflictingSeriesIds: []
+  maxFusionMaterials: 2
+  twoMaterialInheritance: 0.8
+  threeMaterialInheritance: 0.85
+  replacesActiveSkill: 0
+  grantsActiveSkill: 0
+  exclusiveGroupId: 
+  statEffects: []
+  specialEffectId: warrior_bloodthirst
+  specialEffectImplemented: 1
