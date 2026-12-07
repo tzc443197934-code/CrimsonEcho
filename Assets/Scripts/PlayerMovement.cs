@@ -26,6 +26,12 @@ public class PlayerMovement : MonoBehaviour
     private PlayerAim playerAim;
     private SpriteRenderer spriteRenderer;
 
+    // 玩家统一属性组件
+    private PlayerStats playerStats;
+
+    // 记录本次冲刺开始时的速度
+    private float activeDashSpeed;
+
     // 普通移动方向与冲刺方向
     private Vector2 movement;
     private Vector2 dashDirection;
@@ -62,6 +68,60 @@ public class PlayerMovement : MonoBehaviour
         // 保存角色原本的颜色
         if (spriteRenderer != null)
             originalColor = spriteRenderer.color;
+    }
+
+    private void Start()
+    {
+        playerStats = GetComponent<PlayerStats>();
+
+        if (playerStats == null ||
+            !playerStats.IsInitialized)
+        {
+            return;
+        }
+
+        ApplyPlayerStats();
+
+        // 监听玩家属性变化
+        playerStats.OnStatsChanged += ApplyPlayerStats;
+    }
+
+    private void ApplyPlayerStats()
+    {
+        if (playerStats == null ||
+            !playerStats.IsInitialized)
+        {
+            return;
+        }
+
+        StatValues stats = playerStats.FinalStats;
+
+        // 保存冲刺冷却的剩余比例
+        float remainingFraction =
+            dashCooldown > 0f
+            ? Mathf.Clamp01(cooldownTimer / dashCooldown)
+            : 0f;
+
+        // 更新移动与冲刺属性
+        moveSpeed = stats.moveSpeed;
+
+        dashSpeed = stats.dashSpeed;
+        dashDuration = stats.dashDuration;
+
+        // 读取已经计算过冷却缩减的实际CD
+        dashCooldown = playerStats.FinalDashCooldown;
+
+        // 恢复原有冷却进度
+        cooldownTimer =
+            dashCooldown * remainingFraction;
+    }
+
+    private void OnDestroy()
+    {
+        if (playerStats != null)
+        {
+            playerStats.OnStatsChanged -= ApplyPlayerStats;
+        }
     }
 
     private void Update()
@@ -142,6 +202,9 @@ public class PlayerMovement : MonoBehaviour
         // 激活冲刺状态与无敌状态
         IsDashing = true;
 
+        // 保存本次冲刺开始时的属性
+        activeDashSpeed = dashSpeed;
+
         dashTimer = dashDuration;
         cooldownTimer = dashCooldown;
 
@@ -185,7 +248,7 @@ public class PlayerMovement : MonoBehaviour
                     stepTime / Time.fixedDeltaTime;
 
                 rb.linearVelocity =
-                    dashDirection * dashSpeed * stepRatio;
+                    dashDirection * activeDashSpeed * stepRatio;
 
                 dashTimer = Mathf.Max(
                     0f,

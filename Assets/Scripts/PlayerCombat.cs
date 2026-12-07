@@ -36,6 +36,13 @@ public class PlayerCombat : MonoBehaviour
     private PlayerAim playerAim;
     private PlayerMovement playerMovement;
 
+    // 玩家统一属性组件
+    private PlayerStats playerStats;
+
+    // 暴击相关属性
+    private float criticalChance = 0f;
+    private float criticalDamage = 1.6f;
+
     private float attackTimer;
     private float visualTimer;
 
@@ -58,6 +65,62 @@ public class PlayerCombat : MonoBehaviour
             attackVisual.endWidth = visualWidth;
             attackVisual.sortingOrder = 3;
             attackVisual.enabled = false;
+        }
+    }
+
+    private void Start()
+    {
+        playerStats = GetComponent<PlayerStats>();
+
+        if (playerStats == null ||
+            !playerStats.IsInitialized)
+        {
+            return;
+        }
+
+        ApplyPlayerStats();
+
+        // 监听玩家属性变化
+        playerStats.OnStatsChanged += ApplyPlayerStats;
+    }
+
+    private void ApplyPlayerStats()
+    {
+        if (playerStats == null ||
+            !playerStats.IsInitialized)
+        {
+            return;
+        }
+
+        StatValues stats = playerStats.FinalStats;
+
+        // 保存原有攻击冷却进度
+        float remainingFraction =
+            attackInterval > 0f
+            ? Mathf.Clamp01(attackTimer / attackInterval)
+            : 0f;
+
+        // 同步攻击属性
+        attackDamage = stats.attackPower;
+        attackInterval = playerStats.FinalAttackInterval;
+
+        attackRange = stats.attackRange;
+        attackAngle = stats.attackAngle;
+
+        criticalChance = stats.criticalChance;
+        criticalDamage = stats.criticalDamage;
+
+        // 根据新的攻击间隔恢复冷却进度
+        attackTimer =
+            attackInterval * remainingFraction;
+    }
+
+    private void OnDestroy()
+    {
+        // 移除事件监听
+        if (playerStats != null)
+        {
+            playerStats.OnStatsChanged -= ApplyPlayerStats;
         }
     }
 
@@ -132,11 +195,30 @@ public class PlayerCombat : MonoBehaviour
             if (angle > attackAngle / 2f)
                 continue;
 
-            // 每次攻击只对同一个目标造成一次伤害
             if (hitTargets.Add(targetHealth))
             {
-                targetHealth.TakeDamage(attackDamage);
-            }
+                // 对每一个命中目标独立进行暴击判定
+                bool isCritical =
+                    Random.value < criticalChance;
+
+                float finalAttackDamage = attackDamage;
+
+                if (isCritical)
+                {
+                    finalAttackDamage *= criticalDamage;
+                }
+
+                // 将计算后的原始伤害传入生命系统
+                targetHealth.TakeDamage(finalAttackDamage);
+
+                // 临时暴击测试信息
+                if (isCritical)
+                {
+                    Debug.Log(
+                        $"Critical Hit! {finalAttackDamage:F1}"
+                    );
+                }
+            } 
         }
 
         // 显示挥剑特效

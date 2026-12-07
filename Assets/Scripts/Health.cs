@@ -24,6 +24,14 @@ public class Health : MonoBehaviour
 
     private SpriteRenderer spriteRenderer;
     private PlayerMovement playerMovement;
+    // 玩家属性组件，普通敌人不需要此组件
+    private PlayerStats playerStats;
+
+    // 通用直接伤害减免
+    private float damageReduction;
+
+    // 每秒恢复最大生命值的比例
+    private float healthRegeneration;
 
     private Color originalColor;
     private Coroutine flashCoroutine;
@@ -59,7 +67,106 @@ public class Health : MonoBehaviour
         if (spriteRenderer != null)
             originalColor = spriteRenderer.color;
     }
+    private void Start()
+    {
+        playerStats = GetComponent<PlayerStats>();
 
+        // 敌人没有PlayerStats，继续使用原有生命设置
+        if (playerStats == null ||
+            !playerStats.IsInitialized)
+        {
+            return;
+        }
+
+        // 初次进入战斗时同步玩家属性
+        ApplyPlayerStats(true);
+
+        // 监听未来的升级、残响和转职变化
+        playerStats.OnStatsChanged += HandleStatsChanged;
+    }
+
+    private void Update()
+    {
+        // 死亡角色不能自然恢复生命
+        if (IsDead || healthRegeneration <= 0f)
+            return;
+
+        if (CurrentHealth >= maxHealth)
+            return;
+
+        // 自然回血按时间计算
+        float healAmount =
+            maxHealth * healthRegeneration * Time.deltaTime;
+
+        Heal(healAmount);
+    }
+
+    private void HandleStatsChanged()
+    {
+        ApplyPlayerStats(false);
+    }
+
+    // 将PlayerStats中的属性同步到生命系统
+    private void ApplyPlayerStats(bool initialize)
+    {
+        if (playerStats == null ||
+            !playerStats.IsInitialized)
+        {
+            return;
+        }
+
+        StatValues stats = playerStats.FinalStats;
+
+        float oldMaxHealth = maxHealth;
+
+        maxHealth = stats.maxHealth;
+        defense = stats.defense;
+        damageReduction = stats.damageReduction;
+        healthRegeneration = stats.healthRegeneration;
+
+        if (IsDead)
+        {
+            CurrentHealth = 0f;
+        }
+        else if (initialize)
+        {
+            // 初次进入战斗时拥有完整生命值
+            CurrentHealth = maxHealth;
+        }
+        else if (maxHealth > oldMaxHealth)
+        {
+            // 上限提升时增加对应的生命值差额
+            CurrentHealth = Mathf.Min(
+                maxHealth,
+                CurrentHealth + maxHealth - oldMaxHealth
+            );
+        }
+        else
+        {
+            // 上限下降时不直接扣除相同的生命值差额
+            // 仅保证当前生命值不会超过新的上限
+            CurrentHealth = Mathf.Min(
+                CurrentHealth,
+                maxHealth
+            );
+        }
+
+        // 更新血条，但不触发受伤事件
+        OnHealthChanged?.Invoke(
+            CurrentHealth,
+            maxHealth
+        );
+    }
+
+    private void OnDestroy()
+    {
+        // 移除事件监听
+        if (playerStats != null)
+        {
+            playerStats.OnStatsChanged -=
+                HandleStatsChanged;
+        }
+    }
     public void TakeDamage(float damage)
     {
         // 已死亡或无效伤害不再处理
@@ -73,9 +180,19 @@ public class Health : MonoBehaviour
             return;
         }
 
-        // 根据防御力计算最终伤害
+        // 首先计算防御力减伤
+        float defenseMultiplier =
+            100f / (100f + Mathf.Max(0f, defense));
+
+        // 通用直接减伤属于独立乘区
+        float reductionMultiplier =
+            1f - Mathf.Clamp(damageReduction, 0f, 0.25f);
+
+        // 计算最终受到的伤害
         float finalDamage =
-            damage * 100f / (100f + Mathf.Max(0f, defense));
+            damage
+            * defenseMultiplier
+            * reductionMultiplier;
 
         // 扣除生命值，避免生命值低于0
         float previousHealth = CurrentHealth;

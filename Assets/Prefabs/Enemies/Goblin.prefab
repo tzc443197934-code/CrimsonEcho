@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: -4571246593855939517}
   - component: {fileID: 1590897409219712911}
   - component: {fileID: 4367180199668824183}
+  - component: {fileID: 2258543508430285163}
   m_Layer: 6
   m_Name: Goblin
   m_TagString: Untagged
@@ -238,6 +239,21 @@ MonoBehaviour:
   damageTextPrefab: {fileID: 2933526132044173621, guid: cc17eca84e18bd24b8908cba45c5a9f3, type: 3}
   spawnOffset: {x: 0, y: 0.85, z: -0.1}
   damageColor: {r: 1, g: 0.85490197, b: 0.4509804, a: 1}
+--- !u!114 &2258543508430285163
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3037126820387440084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c189eff733618294cb298383451c461e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyExperienceReward
+  enemyLevel: 1
+  baseExperience: 100
+  showDebugLog: 1
 --- !u!1 &3824342294264122246
 GameObject:
   m_ObjectHideFlags: 0
