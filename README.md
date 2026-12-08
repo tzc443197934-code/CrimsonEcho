@@ -2,74 +2,78 @@
 
 ![Engine](https://img.shields.io/badge/Engine-Unity%206.3%20LTS-black)
 ![Language](https://img.shields.io/badge/Language-C%23-512BD4)
-![Version](https://img.shields.io/badge/Version-v0.3.0-blue)
+![Version](https://img.shields.io/badge/Version-v0.4.0-blue)
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
-![Portfolio](https://img.shields.io/badge/Portfolio%20Demo-51%25-green)
+![Portfolio](https://img.shields.io/badge/Portfolio%20Demo-68%25-green)
 
-> An independently developed dark fantasy action RPG prototype focused on class-based combat, character progression, and Echo-driven build customization.
+> An original dark fantasy action RPG focused on class-based combat, persistent character progression, Echo-driven build customization, and narrative-driven stages.
 >
-> 一款以职业战斗、角色成长与残响构筑为核心的原创西幻动作角色扮演游戏原型。
+> 一款以职业战斗、持续角色成长、残响构筑与剧情关卡推进为核心的原创西幻动作角色扮演游戏。
 
 ---
 
 ## 1. Project Overview | 项目概述
 
-Crimson Echo is an independent game development project built with Unity and C#.
+Crimson Echo is an independently developed action RPG built with Unity and C#.
 
-The project explores the integration of real-time action combat, class-based progression, customizable character builds, and persistent campaign progression.
+The project explores the integration of real-time combat, class-based progression, customizable character builds, and persistent campaign progression.
 
-Its core design focuses on providing players with meaningful build decisions while maintaining distinct combat identities for different character classes.
+The planned visual direction combines semi-pixel art with a 2D top-down perspective.
 
-《绯月回响》是一款使用 Unity 与 C# 开发的原创独立游戏项目。
+《绯月回响》是一款使用 Unity 与 C# 开发的原创独立动作角色扮演游戏。
 
-项目围绕实时动作战斗、职业成长、角色构筑以及持续关卡推进展开，致力于在保持职业特色的同时，为玩家提供具有实际策略价值的构筑选择。
-
-### Project Information | 项目信息
+项目围绕实时动作战斗、职业成长、残响构筑、剧情驱动关卡与持续存档展开，计划采用半像素风格与 2D 俯视角表现。
 
 | Item / 项目 | Details / 内容 |
 | --- | --- |
 | Project Name / 项目名称 | Crimson Echo / 绯月回响 |
 | Genre / 游戏类型 | Action RPG / 动作角色扮演 |
 | Theme / 世界观 | Dark Fantasy / 西幻 |
+| Visual Direction / 美术方向 | Semi-pixel Art / 半像素风 |
+| Perspective / 游戏视角 | 2D Top-down / 2D俯视角 |
 | Engine / 游戏引擎 | Unity 6.3 LTS |
-| Programming Language / 编程语言 | C# |
+| Language / 编程语言 | C# |
 | Development Type / 开发形式 | Independent Development / 独立开发 |
-| Current Version / 当前版本 | v0.3.0 |
+| Current Version / 当前版本 | v0.4.0 |
 | Development Status / 开发状态 | Alpha Prototype |
-| Portfolio Demo Progress / 展示版进度 | Approximately 51% |
+| Portfolio Demo Progress / 展示版进度 | Approximately 68% |
 | Target Platform / 目标平台 | PC |
 
 ---
 
 ## 2. Core Gameplay | 核心玩法
 
-The game combines real-time combat with persistent character development and strategic Echo loadout customization.
+The game combines real-time action combat with persistent character development and strategic Echo loadout customization.
 
-游戏将实时动作战斗、持续角色成长与策略性残响构筑相结合。
+游戏将实时动作战斗与持续角色成长、策略性残响构筑相结合。
 
 ### Core Gameplay Loop | 核心玩法循环
 
-1. Select an available stage.
-2. Configure the character's Echo loadout.
-3. Enter battle and defeat enemies.
-4. Gain experience and level up.
-5. Acquire new Echo rewards.
-6. Complete the stage.
-7. Adjust the character build and continue the campaign.
+1. Start or continue a saved game.
+2. Select an available stage.
+3. Configure the character's Echo loadout.
+4. Preview character attributes.
+5. Enter battle and defeat enemies.
+6. Gain experience and level up.
+7. Acquire new Echo rewards.
+8. Complete the stage and receive battle results.
+9. Adjust the character build and continue the campaign.
 
 中文：
 
-1. 选择已解锁的关卡。
-2. 在备战界面配置角色残响。
-3. 进入战斗并击败敌人。
-4. 获取经验并提升等级。
-5. 获取新的残响奖励。
-6. 完成当前关卡。
-7. 调整角色构筑并继续推进战役。
+1. 开始游戏或读取已有存档。
+2. 选择已解锁的关卡。
+3. 在备战界面配置角色残响。
+4. 实时查看角色属性。
+5. 进入战斗并击败敌人。
+6. 获取经验并提升等级。
+7. 获取新的残响奖励。
+8. 完成当前关卡并进行战斗结算。
+9. 调整角色构筑并继续推进战役。
 
-Cleared stages are intended to remain available for replay.
+Cleared stages remain available for replay.
 
-已通关关卡将支持重复挑战，而非仅允许玩家单向推进。
+已通关关卡支持重复挑战。
 
 ---
 
@@ -84,7 +88,7 @@ Three fundamental character classes have been designed.
 - Close-range combat.
 - Balanced offensive and defensive attributes.
 - High survivability with melee engagement risks.
-- Designed to support offensive and defensive build variations.
+- Offensive and defensive build variations.
 
 中文：
 
@@ -97,7 +101,7 @@ Three fundamental character classes have been designed.
 
 - Long-range combat.
 - Attack speed and positioning-oriented gameplay.
-- Designed around mobility and sustained ranged damage.
+- Mobility and sustained ranged damage.
 - Projectile-based combat mechanics.
 
 中文：
@@ -105,94 +109,92 @@ Three fundamental character classes have been designed.
 - 远距离战斗。
 - 强调攻击速度与站位控制。
 - 注重机动能力及持续远程输出。
-- 采用弹道及投射物相关战斗机制。
+- 采用弹道与投射物相关战斗机制。
 
 ### Mage | 法师
 
 - Magic-based combat.
 - High burst damage potential.
 - Active ability-oriented gameplay.
-- Designed to support elemental, curse, and arcane build variations.
+- Elemental, curse, and arcane build variations.
 
 中文：
 
 - 以魔法攻击为核心。
 - 具有较高爆发输出潜力。
-- 强调主动技能的组合与释放时机。
-- 规划元素、诅咒、奥义等不同构筑方向。
+- 强调主动技能组合及释放时机。
+- 支持元素、诅咒、奥义等构筑方向。
 
-Class definitions and attribute progression are implemented. Additional class-specific combat mechanics remain under development.
+Class definitions and attribute progression have been implemented. Additional class-specific combat mechanics remain under development.
 
-目前已实现三种职业的数据定义及属性成长机制，更多职业专属战斗机制仍在开发中。
+目前已实现三种职业的数据定义与属性成长机制，职业专属战斗机制仍在开发中。
 
 ---
 
 ## 4. Echo System | 残响系统
 
-The Echo system is one of the primary gameplay systems of Crimson Echo.
-
-残响系统是《绯月回响》最核心的游戏机制之一。
-
 Echoes provide attribute bonuses, combat modifications, and opportunities to construct specialized character builds.
 
-残响可以提供属性加成、战斗机制修正，以及不同职业构筑的发展方向。
+残响可以提供属性加成、战斗机制修正及不同职业构筑的发展方向，是游戏的核心特色之一。
 
 ### Echo Acquisition | 残响获取
 
-- Players receive Echo reward opportunities every three levels.
-- The reward interface presents up to five available choices.
-- Echo availability depends on rarity, progression, class restrictions, and prerequisites.
-- The current planned maximum character level is 60.
+- Echo reward opportunities every three levels.
+- Up to five available choices per reward.
+- Availability based on rarity, class restrictions, progression and prerequisites.
+- Maximum planned character level: 60.
 
 中文：
 
-- 玩家每提升 3 级获得一次残响选择机会。
-- 奖励界面最多展示五个候选残响。
-- 残响候选受到稀有度、成长进度、职业限制及前置条件影响。
-- 当前规划的角色等级上限为 60 级。
+- 每提升三级获得一次残响选择机会。
+- 每次奖励最多展示五个候选残响。
+- 候选内容受到稀有度、职业限制、成长进度及前置条件影响。
+- 当前规划的最高角色等级为60级。
 
-### Echo Categories | 残响分类
+### Implemented Echo Features | 已实现功能
 
-| Category / 分类 | Description / 说明 |
-| --- | --- |
-| Universal Echoes / 通用残响 | Available to all classes / 所有职业均可使用 |
-| Class Echoes / 职业残响 | Restricted to specific classes / 特定职业专属 |
-| Offensive Echoes / 进攻残响 | Offensive attribute and combat bonuses / 进攻属性及战斗加成 |
-| Defensive Echoes / 防御残响 | Survivability-related bonuses / 生存相关加成 |
-| Utility Echoes / 功能残响 | Movement, cooldown, and other effects / 移动、冷却及其他效果 |
-
-### Echo Progression | 残响成长
-
+- Echo definitions and centralized database.
+- Dynamic reward generation.
 - Multiple rarity levels.
 - Same-series progression and replacement.
-- Prerequisite-based advanced Echo acquisition.
+- Prerequisite-based acquisition.
 - Echo ownership and equipment management.
+- Manual equipment and removal.
+- Equipment conflict and exclusivity checks.
 - Level-based equipment slot unlocking.
-- Conflict and exclusivity management.
+- Combat attribute integration.
+- Real-time preparation stat previews.
+- Persistent Echo data.
 
 中文：
 
-- 多档残响稀有度。
+- 残响数据定义及统一数据库。
+- 动态残响奖励生成。
+- 多档稀有度。
 - 同系列残响进阶与替换。
-- 基于前置条件的高级残响获取。
+- 基于前置条件的残响获取。
 - 残响拥有及装备管理。
-- 随等级成长解锁残响槽位。
-- 残响冲突及互斥管理。
+- 手动装备与卸下。
+- 装备冲突与互斥检测。
+- 基于等级的装备槽位解锁。
+- 残响属性接入战斗。
+- 备战阶段实时属性预览。
+- 残响数据持久化保存。
 
 ### Planned Advanced Mechanics | 规划中的高级机制
 
 - Echo fusion.
 - Advanced class specialization.
-- Active skill replacement.
-- Special combat effect combinations.
-- Additional build customization opportunities.
+- Active ability replacement.
+- Combat mechanic modifications.
+- Additional build customization.
 
 中文：
 
 - 残响融合。
 - 高级职业专精与转职。
 - 主动技能替换。
-- 特殊战斗效果组合。
+- 战斗机制修正。
 - 更丰富的角色构筑选择。
 
 ---
@@ -200,8 +202,6 @@ Echoes provide attribute bonuses, combat modifications, and opportunities to con
 ## 5. Character Progression | 角色成长系统
 
 The character progression system uses data-driven attributes and configurable growth curves.
-
-角色成长系统采用数据驱动的属性结构与可配置成长曲线。
 
 Implemented features include:
 
@@ -214,6 +214,8 @@ Implemented features include:
 - Attribute modifier integration.
 - Persistent character progression.
 
+角色成长系统采用数据驱动的属性结构与可配置成长曲线。
+
 已实现功能包括：
 
 - 职业数据定义。
@@ -222,146 +224,172 @@ Implemented features include:
 - 敌人击杀经验奖励。
 - 等级差经验收益调整。
 - 暴击计算。
-- 属性修正及残响加成。
+- 属性修正与残响加成。
 - 角色成长数据持久化。
 
 ---
 
 ## 6. Combat System | 战斗系统
 
-The current combat prototype includes foundational real-time combat mechanics.
-
-目前的战斗原型已实现基础实时战斗机制。
-
 ### Implemented Features | 已实现功能
 
-- Character movement.
-- Mouse-based aiming.
+- Character movement and mouse-based aiming.
 - Continuous basic attacks.
 - Directional melee attack detection.
 - Dash and dodge mechanics.
 - Attack cooldown management.
 - Enemy pursuit and attack behavior.
 - Enemy attack telegraphs.
-- Damage calculation.
-- Damage popups.
+- Procedural enemy attack animations.
+- Damage calculation and damage popups.
 - Player and enemy health systems.
-- Experience rewards and character progression.
+- Experience rewards and level progression.
 - Echo-based attribute integration.
 - Battle pause during Echo selection.
+- Improved dash collision handling.
+- Standard, veteran and elite enemy variants.
+- Initial enemy statistics and experience balancing.
 
 中文：
 
-- 角色移动。
-- 基于鼠标的方向瞄准。
+- 角色移动及鼠标方向瞄准。
 - 连续普通攻击。
 - 方向性近战攻击判定。
 - 冲刺与闪避机制。
 - 攻击冷却管理。
-- 敌人追踪及攻击行为。
+- 敌人追踪与攻击行为。
 - 敌人攻击范围预警。
-- 伤害计算。
-- 伤害数字反馈。
-- 玩家及敌人生命值系统。
-- 经验奖励与角色成长。
+- 程序化敌人攻击动作。
+- 伤害计算及伤害数字反馈。
+- 玩家和敌人生命值系统。
+- 经验奖励及等级成长。
 - 残响属性接入战斗。
 - 残响选择期间暂停战斗。
+- 冲刺碰撞机制优化。
+- 普通、老兵及精英怪物变体。
+- 初步敌人数值与经验收益平衡。
 
-Enemy attack animations, enemy statistics, and progression pacing require further balancing.
+### Planned Combat Improvements | 后续战斗优化
 
-敌人攻击动作、敌人数值及角色成长节奏仍需进一步调整。
+- Configurable attack windup and recovery phases.
+- Class-specific combat action constraints.
+- Improved player animation and hit feedback.
+- Ranged and special enemy attack patterns.
+- Advanced enemy and boss encounters.
+- Further combat pacing and numerical balancing.
+
+中文：
+
+- 可配置的攻击前摇与后摇。
+- 不同职业的战斗动作约束。
+- 玩家角色动画及受击反馈优化。
+- 远程敌人与特殊攻击机制。
+- 高级敌人与Boss战斗。
+- 战斗节奏及数值进一步平衡。
+
+Specific action timings, movement restrictions and skill effects remain provisional and will be finalized through gameplay testing.
+
+具体动作时长、移动限制及技能效果仍处于暂定设计阶段，将通过后续实际测试确定。
 
 ---
 
 ## 7. Campaign System | 关卡系统
 
-The campaign architecture is designed around independent stages with persistent progression.
+The campaign architecture supports independent stages with persistent progression.
 
 关卡系统以独立关卡及持续保存的通关进度为设计基础。
 
-### Current Foundation | 当前基础功能
+### Implemented Features | 已实现功能
 
 - Data-driven stage definitions.
 - Centralized stage database.
-- Stage prerequisites.
-- Stage unlock calculations.
-- Campaign progression data.
-- Cleared-stage status tracking.
-- Campaign debugging tools.
-- Independent battle preparation foundation.
+- Stage prerequisite and unlock calculations.
+- Stage selection interface.
+- Battle preparation interface.
+- Real-time character stat previews.
+- Battle victory and defeat results.
+- Stage retry and replay functionality.
+- Progression to the next unlocked stage.
+- Persistent campaign progression.
 
 中文：
 
 - 数据驱动的关卡定义。
 - 统一关卡数据库。
-- 关卡前置条件。
-- 关卡解锁计算。
-- 战役成长数据。
-- 关卡通关状态记录。
-- 关卡调试工具。
-- 独立备战界面基础框架。
+- 关卡前置条件及解锁计算。
+- 关卡选择界面。
+- 战斗备战界面。
+- 角色属性实时预览。
+- 战斗胜利与失败结算。
+- 关卡重新挑战与重复游玩。
+- 后续关卡解锁及推进。
+- 战役进度持久化。
 
-### Planned Game Flow | 规划中的正式游戏流程
+### Current Gameplay Flow | 当前游戏流程
 
 Main Menu -> Stage Selection -> Battle Preparation -> Battle -> Stage Result
 
 主菜单 -> 关卡选择 -> 战斗备战 -> 正式战斗 -> 关卡结算
 
-The planned main menu supports:
+The current campaign uses prototype battle content. Distinct narrative-driven maps, progression triggers, enemy spawning systems, and formal encounters are planned for subsequent development.
 
-- Continue Game.
-- New Game.
-- Load Game.
+当前战役仍使用原型战斗内容，后续将制作独立剧情地图、区域推进触发、怪物刷新及正式战斗内容。
 
-规划中的主菜单支持：
+---
 
-- 继续游戏。
+## 8. Main Menu and Save System | 主菜单与存档系统
+
+The project includes a JSON-based persistent save system with three independent save slots.
+
+项目已建立基于 JSON 的持久化存档系统，并支持三个独立存档位。
+
+### Implemented Features | 已实现功能
+
+- Main menu.
+- New game.
+- Continue game.
+- Save slot selection.
+- Three independent save slots.
+- Character progression persistence.
+- Echo progression persistence.
+- Campaign progression persistence.
+
+中文：
+
+- 主菜单。
 - 开始新游戏。
-- 选择存档。
+- 继续游戏。
+- 存档选择。
+- 三个独立存档位。
+- 角色成长数据保存。
+- 残响成长数据保存。
+- 关卡进度保存。
 
-Players will be able to return to stage selection, replay cleared stages, configure their Echo loadouts, or continue to the next available stage.
+Development debugging tools remain available for repeated testing and save-data verification.
 
-玩家可以返回关卡选择界面、重复挑战已通关内容、调整残响配置，或者继续挑战后续关卡。
-
----
-
-## 8. Save System | 存档系统
-
-The project includes a JSON-based persistent save system.
-
-项目已建立基于 JSON 的持久化存档系统。
-
-Saved data includes:
-
-- Character class.
-- Character level.
-- Experience.
-- Owned Echoes.
-- Equipped Echoes.
-- Pending Echo rewards.
-- Saved Echo reward choices.
-- Campaign progression.
-
-存档内容包括：
-
-- 角色职业。
-- 角色等级。
-- 当前经验。
-- 已拥有残响。
-- 已装备残响。
-- 待领取残响奖励。
-- 已保存的残响候选列表。
-- 关卡进度。
-
-Debugging functionality is available to support development testing and save-data verification.
-
-存档系统提供开发调试功能，用于支持重复测试与存档数据验证。
+开发调试工具可用于重复测试及存档数据验证。
 
 ---
 
-## 9. Technical Architecture | 技术架构
+## 9. Visual Direction | 美术方向
 
-### Development Technologies | 开发技术
+The planned visual style combines semi-pixel art, a 2D top-down perspective, and an original western fantasy world.
+
+Visual references are used to explore character scale, spatial readability, environmental composition, and combat feedback, while the project's gameplay and progression systems remain independently designed.
+
+计划采用半像素美术风格、2D俯视角及原创西幻世界观。
+
+其他游戏的视觉表现仅用于参考角色比例、空间可读性、场景构图及战斗反馈，不改变本项目独立设计的核心玩法与成长体系。
+
+Current characters, enemies and environments use temporary prototype assets.
+
+当前角色、敌人与场景仍主要使用临时原型资源。
+
+---
+
+## 10. Technical Architecture | 技术架构
+
+### Technologies | 开发技术
 
 - Unity 6.3 LTS
 - C#
@@ -377,64 +405,35 @@ Debugging functionality is available to support development testing and save-dat
 
 - Data-driven game configuration.
 - Modular gameplay systems.
-- Separation of gameplay logic and UI presentation.
+- Separation of gameplay logic and presentation.
 - Reusable character and enemy components.
 - Persistent progression data.
-- Configurable combat and progression parameters.
-- Iterative development and functional verification.
+- Configurable combat parameters.
+- Iterative development and functional testing.
 
 中文：
 
 - 数据驱动的游戏配置。
-- 模块化游戏系统。
-- 游戏逻辑与 UI 显示分离。
+- 模块化玩法系统。
+- 游戏逻辑与表现分离。
 - 可复用的角色及敌人组件。
 - 持久化成长数据。
-- 可配置的战斗及成长参数。
-- 迭代式开发与阶段功能验收。
-
----
-
-## 10. Project Structure | 项目目录
-
-    Assets/
-    ├── Animations/
-    ├── Audio/
-    ├── Data/
-    │   ├── Classes/
-    │   └── Echoes/
-    │       ├── Common/
-    │       ├── Warrior/
-    │       ├── Archer/
-    │       └── Mage/
-    ├── Materials/
-    ├── Prefabs/
-    │   ├── Effects/
-    │   └── Enemies/
-    ├── Scenes/
-    ├── Scripts/
-    │   ├── Campaign/
-    │   ├── Echoes/
-    │   ├── Progression/
-    │   ├── Save/
-    │   ├── Stats/
-    │   └── UI/
-    ├── Sprites/
-    └── UI/
+- 可配置的战斗参数。
+- 迭代式开发与功能验证。
 
 ---
 
 ## 11. Development Progress | 开发进度
 
-Current milestone: v0.3.0
+Current milestone: v0.4.0
 
-Estimated portfolio demonstration completion: approximately 51%.
+Estimated portfolio demonstration completion: approximately 68%.
 
-当前开发里程碑：v0.3.0
+当前开发里程碑：v0.4.0
 
-预计实习展示版本完成度：约 51%。
+预计实习展示版本完成度：约68%。
 
-### Completed and Established | 已完成及已建立的功能
+### Completed | 已完成
 
 - [x] Basic character movement and aiming
 - [x] Basic melee combat
@@ -449,39 +448,49 @@ Estimated portfolio demonstration completion: approximately 51%.
 - [x] Echo selection interface
 - [x] Echo attribute application
 - [x] Echo ownership and loadout management
+- [x] Manual Echo equipment and conflict management
 - [x] Combat Echo HUD
 - [x] Character and Echo save system
 - [x] Campaign data foundation
 - [x] Stage unlock logic
-- [x] Battle preparation interface foundation
+- [x] Stage selection and battle preparation
+- [x] Real-time preparation attribute previews
+- [x] Campaign gameplay loop
+- [x] Battle victory and defeat results
+- [x] Stage retry and progression
+- [x] Main menu and three independent save slots
+- [x] Procedural enemy attack animation
+- [x] Enemy telegraph visibility improvements
+- [x] Dash collision improvements
+- [x] Initial enemy statistics and experience balancing
+- [x] Standard, veteran and elite Goblin variants
 
-### In Development | 正在开发
+### Upcoming | 后续开发
 
-- [ ] Complete campaign gameplay loop
-- [ ] Main menu and save selection
-- [ ] Complete stage selection interface
-- [ ] Battle result and scene transitions
-- [ ] Enemy attack animation improvements
-- [ ] Enemy statistics and experience balancing
-- [ ] Additional class-specific combat mechanics
-- [ ] Advanced Echo effects and fusion
+- [ ] Player combat action framework
+- [ ] Class-specific combat mechanics
+- [ ] Player attack windup and recovery
+- [ ] Additional enemy types and attack patterns
+- [ ] Map progression and encounter triggers
+- [ ] Enemy spawning and wave systems
+- [ ] Formal narrative-driven stages
 - [ ] Boss encounter design
-- [ ] Finalized game artwork
+- [ ] Advanced Echo mechanics and fusion
+- [ ] Finalized character artwork and animations
+- [ ] Environment artwork
 - [ ] UI and visual presentation improvements
 - [ ] Sound effects and background music
-- [ ] Playable portfolio demonstration build
+- [ ] Comprehensive combat and numerical balancing
+- [ ] Standalone playable portfolio demonstration
 
 ---
 
 ## 12. Version History | 版本记录
 
-| Version / 版本 | Milestone / 里程碑 |
+| Version | Milestone / 里程碑 |
 | --- | --- |
-| v0.3.0 | Character progression, Echo systems, and campaign foundation / 角色成长、残响系统与关卡框架 |
-
-Detailed development updates are available on the repository's Releases page.
-
-详细版本更新内容请查看本仓库的 Releases 页面。
+| v0.3.0 | Character progression, Echo systems and campaign foundation / 角色成长、残响系统与关卡框架 |
+| v0.4.0 | Campaign gameplay loop, save slots and initial combat improvements / 关卡流程闭环、多存档与初步战斗优化 |
 
 [View Releases / 查看版本记录](../../releases)
 
@@ -493,16 +502,16 @@ Detailed development updates are available on the repository's Releases page.
 
 - Unity Hub
 - Unity 6.3 LTS
-- Windows, macOS, or Linux development environment
+- A compatible desktop development environment
 
 ### Instructions | 操作步骤
 
-1. Clone or download this repository.
+1. Clone or download the repository.
 2. Open Unity Hub.
 3. Add the downloaded project folder.
-4. Open the project using the corresponding Unity version.
-5. Wait for asset and package initialization.
-6. Open the Battle_Test scene.
+4. Open the project using Unity 6.3 LTS.
+5. Wait for assets and dependencies to initialize.
+6. Open the MainMenu scene.
 7. Enter Play Mode.
 
 中文：
@@ -510,10 +519,14 @@ Detailed development updates are available on the repository's Releases page.
 1. 克隆或下载本仓库。
 2. 打开 Unity Hub。
 3. 添加下载后的项目文件夹。
-4. 使用对应版本的 Unity 打开项目。
+4. 使用 Unity 6.3 LTS 打开项目。
 5. 等待资源及依赖初始化完成。
-6. 打开 Battle_Test 测试场景。
-7. 点击 Play 进入运行模式。
+6. 打开 MainMenu 场景。
+7. 点击 Play 进入游戏。
+
+The Battle_Test scene is retained for independent combat testing. Some campaign-dependent interfaces may require entry through the normal gameplay flow.
+
+Battle_Test 场景保留用于独立战斗测试，部分依赖关卡信息的界面需要通过正常游戏流程进入。
 
 A standalone executable demonstration will be provided in a future portfolio release.
 
@@ -527,9 +540,9 @@ This project is independently designed and developed with AI-assisted programmin
 
 Core gameplay direction, system design decisions, progression rules, parameter configuration, Unity integration, and functional testing are actively directed and reviewed by the developer.
 
-本项目为原创独立游戏开发项目，在开发过程中使用 AI 辅助编程、技术问题排查、文档整理及美术方向探索。
+本项目为原创独立游戏开发项目，在开发过程中使用AI辅助部分代码实现、技术问题排查、文档整理及美术方向探索。
 
-核心玩法方向、系统设计决策、成长规则、数值配置、Unity 工程整合及实际功能测试由开发者主动参与、决策与验收。
+核心玩法方向、系统设计决策、成长规则、参数配置、Unity工程整合与实际功能测试由开发者主动参与、决策及验收。
 
 ---
 
@@ -537,16 +550,16 @@ Core gameplay direction, system design decisions, progression rules, parameter c
 
 Crimson Echo is an active development project and is not yet a finished commercial game.
 
-Some systems, artwork, animations, interface elements, and gameplay parameters are provisional and may change during development.
+The core campaign loop is now functional. Subsequent development will focus on additional combat mechanics, formal gameplay content, original visual assets, and comprehensive gameplay balancing.
 
 《绯月回响》目前仍处于持续开发阶段，并非已经完成的商业游戏。
 
-部分系统、美术资源、动画、界面及游戏数值仍为开发阶段内容，后续可能根据测试结果进行调整。
+现阶段核心关卡流程已经实现闭环，后续开发将重点完善战斗机制、正式游戏内容、原创美术资源以及整体玩法平衡。
 
 ---
 
 **Crimson Echo | 绯月回响**
 
-An independent action RPG development project.
+An independently developed original action RPG.
 
-一个持续开发中的原创动作角色扮演游戏项目。
+一个持续开发中的原创独立动作角色扮演游戏。
