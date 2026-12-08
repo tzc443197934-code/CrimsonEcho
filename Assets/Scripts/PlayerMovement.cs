@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections.Generic;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlayerMovement : MonoBehaviour
@@ -23,6 +24,19 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private Color dashColor = Color.white;
 
     private Rigidbody2D rb;
+
+    // 玩家自身的物理碰撞体
+    private Collider2D[] playerColliders;
+
+    // 记录冲刺期间临时忽略的碰撞关系
+    private readonly List<(
+        Collider2D player,
+        Collider2D enemy
+    )> ignoredDashCollisions =
+        new List<(
+            Collider2D player,
+            Collider2D enemy
+        )>();
     private PlayerAim playerAim;
     private SpriteRenderer spriteRenderer;
 
@@ -62,6 +76,9 @@ public class PlayerMovement : MonoBehaviour
     {
         // 获取玩家已有的组件
         rb = GetComponent<Rigidbody2D>();
+        // 获取玩家自身的全部碰撞体
+        playerColliders =
+            GetComponentsInChildren<Collider2D>();
         playerAim = GetComponent<PlayerAim>();
         spriteRenderer = GetComponent<SpriteRenderer>();
 
@@ -199,12 +216,129 @@ public class PlayerMovement : MonoBehaviour
         dashRequested = true;
     }
 
+    // 冲刺期间忽略玩家与怪物的物理碰撞
+    private void IgnoreEnemyCollisions()
+    {
+        if (playerColliders == null)
+            return;
+
+        // 查找当前场景中的有效敌人
+        EnemyAI[] enemies =
+            FindObjectsByType<EnemyAI>(
+                FindObjectsSortMode.None
+            );
+
+        foreach (EnemyAI enemy in enemies)
+        {
+            if (enemy == null)
+                continue;
+
+            Collider2D[] enemyColliders =
+                enemy.GetComponentsInChildren
+                    <Collider2D>();
+
+            foreach (Collider2D playerCollider
+                in playerColliders)
+            {
+                if (playerCollider == null
+                    || !playerCollider.enabled
+                    || playerCollider.isTrigger)
+                {
+                    continue;
+                }
+
+                foreach (Collider2D enemyCollider
+                    in enemyColliders)
+                {
+                    if (enemyCollider == null
+                        || !enemyCollider.enabled
+                        || enemyCollider.isTrigger)
+                    {
+                        continue;
+                    }
+
+                    // 不修改其他系统已忽略的碰撞关系
+                    if (Physics2D.GetIgnoreCollision(
+                        playerCollider,
+                        enemyCollider))
+                    {
+                        continue;
+                    }
+
+                    // 临时关闭这两个碰撞体之间的碰撞
+                    Physics2D.IgnoreCollision(
+                        playerCollider,
+                        enemyCollider,
+                        true
+                    );
+
+                    // 记录需要恢复的碰撞关系
+                    ignoredDashCollisions.Add(
+                        (playerCollider, enemyCollider)
+                    );
+                }
+            }
+        }
+    }
+
+
+    // 恢复冲刺期间忽略的碰撞关系
+    private void RestoreEnemyCollisions(
+        bool forceRestore = false)
+    {
+        for (int i =
+            ignoredDashCollisions.Count - 1;
+            i >= 0;
+            i--)
+        {
+            var pair =
+                ignoredDashCollisions[i];
+
+            // 敌人可能已经死亡并被销毁
+            if (pair.player == null
+                || pair.enemy == null
+                || !pair.player.enabled
+                || !pair.enemy.enabled
+                || !pair.player.gameObject.activeInHierarchy
+                || !pair.enemy.gameObject.activeInHierarchy)
+            {
+                ignoredDashCollisions.RemoveAt(i);
+                continue;
+            }
+
+            // 如果冲刺结束时仍与怪物重叠，
+            // 则等待双方分离后再恢复碰撞
+            if (!forceRestore)
+            {
+                ColliderDistance2D distance =
+                    pair.player.Distance(pair.enemy);
+
+                if (!distance.isValid
+                    || distance.isOverlapped)
+                {
+                    continue;
+                }
+            }
+
+            Physics2D.IgnoreCollision(
+                pair.player,
+                pair.enemy,
+                false
+            );
+
+            ignoredDashCollisions.RemoveAt(i);
+        }
+    }
+
     private void StartDash()
     {
         dashRequested = false;
 
         // 激活冲刺状态与无敌状态
         IsDashing = true;
+
+        // 开始冲刺时临时忽略怪物碰撞
+        IgnoreEnemyCollisions();
 
         // 保存本次冲刺开始时的属性
         activeDashSpeed = dashSpeed;
@@ -248,6 +382,9 @@ public class PlayerMovement : MonoBehaviour
                     Time.fixedDeltaTime
                 );
 
+                // 兼容冲刺途中生成的新敌人
+                IgnoreEnemyCollisions();
+
                 float stepRatio =
                     stepTime / Time.fixedDeltaTime;
 
@@ -264,7 +401,12 @@ public class PlayerMovement : MonoBehaviour
         }
 
         // 非冲刺状态下正常移动
-        rb.linearVelocity = movement * moveSpeed;
+        // 恢复已经与玩家分离的敌人碰撞
+        RestoreEnemyCollisions();
+
+        // 非冲刺状态下正常移动
+        rb.linearVelocity =
+            movement * moveSpeed;
     }
 
     private void OnDisable()
@@ -272,6 +414,9 @@ public class PlayerMovement : MonoBehaviour
         // 对象被禁用时清除冲刺状态
         dashRequested = false;
         EndDash();
+
+        // 组件被禁用时清除临时碰撞关系
+        RestoreEnemyCollisions(true);
 
         if (rb != null)
             rb.linearVelocity = Vector2.zero;

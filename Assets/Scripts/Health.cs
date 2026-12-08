@@ -22,6 +22,8 @@ public class Health : MonoBehaviour
     [SerializeField] private Color hitColor = Color.white;
     [SerializeField] private float flashDuration = 0.2f;
 
+    // 实际负责角色外观及受击反馈的渲染器
+    [SerializeField]
     private SpriteRenderer spriteRenderer;
     private PlayerMovement playerMovement;
     // 玩家属性组件，普通敌人不需要此组件
@@ -61,7 +63,13 @@ public class Health : MonoBehaviour
         CurrentHealth = maxHealth;
 
         // 获取角色组件
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        // 优先使用Inspector绑定的外观组件
+        // 未绑定时兼容之前的角色及敌人
+        if (spriteRenderer == null)
+        {
+            spriteRenderer =
+                GetComponent<SpriteRenderer>();
+        }
         playerMovement = GetComponent<PlayerMovement>();
 
         if (spriteRenderer != null)

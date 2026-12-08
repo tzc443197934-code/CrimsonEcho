@@ -19,7 +19,8 @@ public class AttackTelegraph : MonoBehaviour
 
         // 绑定网格并设置显示层级
         GetComponent<MeshFilter>().mesh = mesh;
-        GetComponent<MeshRenderer>().sortingOrder = 2;
+        // 攻击预警绘制在怪物及武器下方
+        GetComponent<MeshRenderer>().sortingOrder = -1;
     }
 
     public void Show(

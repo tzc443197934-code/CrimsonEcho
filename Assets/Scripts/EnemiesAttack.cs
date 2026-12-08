@@ -29,6 +29,9 @@ public class EnemyAttack : MonoBehaviour
     private Color warningColor =
         new Color(1f, 0.75f, 0.2f);
 
+
+    // 怪物攻击动作表现组件
+    private EnemyAttackVisual attackVisual;
     private EnemyAI enemyAI;
     private Health selfHealth;
     private Health playerHealth;
@@ -55,6 +58,9 @@ public class EnemyAttack : MonoBehaviour
         // 获取敌人的相关组件
         enemyAI = GetComponent<EnemyAI>();
         selfHealth = GetComponent<Health>();
+
+        attackVisual =
+            GetComponent<EnemyAttackVisual>();
 
         // 初始状态隐藏攻击预警
         if (attackWarning != null)
@@ -87,6 +93,9 @@ public class EnemyAttack : MonoBehaviour
         playerHealth.IsDead)
         {
             enemyAI.enabled = false;
+
+            // 战斗目标死亡后恢复外观
+            attackVisual?.ResetVisual();
 
             // 战斗结束时隐藏攻击预警
             if (attackWarning != null)
@@ -126,44 +135,81 @@ public class EnemyAttack : MonoBehaviour
 
     private void BeginAttack()
     {
-        // 锁定攻击开始时玩家所在的方向
+        // 锁定攻击开始时的目标方向
         Vector2 direction =
-            (Vector2)(player.position - transform.position);
+            (Vector2)(
+                player.position
+                - transform.position
+            );
 
         if (direction.sqrMagnitude > 0.0001f)
-            attackDirection = direction.normalized;
+        {
+            attackDirection =
+                direction.normalized;
+        }
 
-        // 进入攻击前摇并停止移动
+        // 进入攻击前摇
         state = AttackState.Windup;
-        stateTimer = windupDuration;
 
+        stateTimer =
+            Mathf.Max(0.01f, windupDuration);
+
+        // 攻击期间暂停追击
         enemyAI.enabled = false;
 
-        // 显示攻击预警
+        // 开始蓄力动画
+        attackVisual?.BeginWindup(
+            attackDirection
+        );
+
+        // 显示实际攻击范围
         if (attackWarning != null)
+        {
             attackWarning.Show(
-            attackDirection,
-            attackRange,
-            attackAngle
-);
+                attackDirection,
+                attackRange,
+                attackAngle
+            );
+        }
     }
 
     private void UpdateWindup()
     {
-        // 更新攻击前摇计时
         stateTimer -= Time.deltaTime;
+
+        // 计算当前蓄力动作的完成比例
+        float progress =
+            1f - stateTimer
+            / Mathf.Max(
+                0.01f, windupDuration
+            );
+
+        attackVisual?.UpdateWindup(
+            Mathf.Clamp01(progress)
+        );
 
         if (stateTimer <= 0f)
         {
-            // 攻击发生时关闭预警
+            // 前摇结束，关闭攻击预警
             if (attackWarning != null)
+            {
                 attackWarning.Hide();
+            }
 
+            // 开始攻击动作
+            attackVisual?.PlayStrike();
+
+            // 同时进行实际伤害判定
             PerformAttack();
 
             // 进入攻击后摇
             state = AttackState.Recovery;
-            stateTimer = recoveryDuration;
+
+            stateTimer =
+                Mathf.Max(
+                    0.01f,
+                    recoveryDuration
+                );
         }
     }
     private void PerformAttack()
@@ -196,13 +242,29 @@ public class EnemyAttack : MonoBehaviour
 
     private void UpdateRecovery()
     {
-        // 更新攻击后摇计时
         stateTimer -= Time.deltaTime;
+
+        // 计算已经经过的后摇时间
+        float elapsedTime =
+            Mathf.Max(
+                0f,
+                recoveryDuration - stateTimer
+            );
+
+        // 更新挥击及恢复动作
+        attackVisual?.UpdateRecovery(
+            elapsedTime,
+            recoveryDuration
+        );
 
         if (stateTimer <= 0f)
         {
-            // 后摇结束，重新允许追踪玩家
+            // 恢复怪物外观
+            attackVisual?.ResetVisual();
+
+            // 恢复正常追击状态
             state = AttackState.Ready;
+
             enemyAI.enabled = true;
         }
     }
@@ -215,12 +277,29 @@ public class EnemyAttack : MonoBehaviour
 
     private void OnDisable()
     {
-        // 清除攻击状态与预警
+        // 清除攻击状态
         state = AttackState.Ready;
         stateTimer = 0f;
 
+        // 关闭攻击预警
         if (attackWarning != null)
+        {
             attackWarning.Hide();
+        }
+
+        // 恢复外观状态
+        attackVisual?.ResetVisual();
+
+        // 单独禁用攻击组件时恢复存活敌人的追击
+        if (gameObject.activeInHierarchy
+            && selfHealth != null
+            && !selfHealth.IsDead
+            && enemyAI != null
+            && playerHealth != null
+            && !playerHealth.IsDead)
+        {
+            enemyAI.enabled = true;
+        }
     }
 
     private void OnDrawGizmosSelected()

@@ -5,21 +5,105 @@ using UnityEngine;
 public static class SaveSystem
 {
     // 开发阶段使用独立的测试存档
-    private const string SaveFileName =
-        "player_dev_save.json";
+    // 最大存档槽位数量
+    public const int MaxSaveSlots = 3;
 
+    // 保留现有存档版本
     public const int CurrentSaveVersion = 1;
 
-    // 获取存档文件的完整路径
-    public static string SavePath =>
-        Path.Combine(
-            Application.persistentDataPath,
-            SaveFileName
+    // 用于记录玩家上一次使用的存档槽位
+    private const string ActiveSlotKey =
+        "CrimsonEcho.ActiveSaveSlot";
+
+    // 获取当前正在使用的存档槽位
+    public static int ActiveSlot =>
+        Mathf.Clamp(
+            PlayerPrefs.GetInt(ActiveSlotKey, 1),
+            1,
+            MaxSaveSlots
         );
 
-    // 备份存档路径
+
+    // 切换当前使用的存档槽位
+    public static bool SelectSlot(int slot)
+    {
+        if (slot < 1 || slot > MaxSaveSlots)
+            return false;
+
+        PlayerPrefs.SetInt(
+            ActiveSlotKey,
+            slot
+        );
+
+        PlayerPrefs.Save();
+
+        return true;
+    }
+
+
+    // 获取指定槽位的存档路径
+    public static string GetSavePath(int slot)
+    {
+        if (slot < 1 || slot > MaxSaveSlots)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(slot)
+            );
+        }
+
+        // 第一个存档兼容之前的开发存档
+        string fileName = slot == 1
+            ? "player_dev_save.json"
+            : $"player_save_{slot:D2}.json";
+
+        return Path.Combine(
+            Application.persistentDataPath,
+            fileName
+        );
+    }
+
+
+    // 当前正在使用的存档路径
+    public static string SavePath =>
+        GetSavePath(ActiveSlot);
+
+
+    // 当前存档的备份路径
     public static string BackupPath =>
         SavePath + ".bak";
+
+    // 检查指定槽位是否存在存档或备份
+    public static bool HasSave(int slot)
+    {
+        if (slot < 1 || slot > MaxSaveSlots)
+            return false;
+
+        string path = GetSavePath(slot);
+
+        return File.Exists(path)
+            || File.Exists(path + ".bak");
+    }
+
+
+    // 读取指定槽位的数据
+    // 不改变当前正在使用的存档槽位
+    public static PlayerSaveData LoadSlot(int slot)
+    {
+        if (slot < 1 || slot > MaxSaveSlots)
+            return null;
+
+        string path = GetSavePath(slot);
+
+        PlayerSaveData data =
+            LoadFromFile(path);
+
+        // 正式存档有效时直接返回
+        if (data != null)
+            return data;
+
+        // 正式存档损坏时尝试读取备份
+        return LoadFromFile(path + ".bak");
+    }
 
     // 检查是否存在存档
     public static bool HasSave()

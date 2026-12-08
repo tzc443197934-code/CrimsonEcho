@@ -106,6 +106,23 @@ public class StageSelectionUI : MonoBehaviour
         }
     }
 
+    // 从关卡选择返回游戏主菜单
+    public void ReturnToMainMenu()
+    {
+        if (isTransitioning)
+            return;
+
+        isTransitioning = true;
+
+        if (!AdventureSession.ReturnToMainMenu())
+        {
+            isTransitioning = false;
+
+            statusMessage =
+                "Failed to return to main menu.";
+        }
+    }
+
     // 临时测试界面，后续替换为正式Canvas UI
     private void OnGUI()
     {
@@ -144,6 +161,18 @@ public class StageSelectionUI : MonoBehaviour
             "CRIMSON ECHO - STAGE SELECTION",
             titleStyle
         );
+
+        // 返回主菜单按钮
+        GUI.enabled = !isTransitioning;
+
+        if (GUI.Button(
+            new Rect(950, 95, 260, 40),
+            "RETURN TO MAIN MENU"))
+        {
+            ReturnToMainMenu();
+        }
+
+        GUI.enabled = true;
 
         if (saveData == null)
         {
