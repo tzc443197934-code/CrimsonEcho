@@ -42,6 +42,47 @@ public class PreparationUI : MonoBehaviour
 
     private string statusMessage = "";
 
+
+    // 绘制Sprite图标，支持从图标图集中读取单个图标
+    private void DrawEchoSprite(Rect rect, Sprite sprite)
+    {
+        if (sprite == null)
+            return;
+
+        Texture2D texture = sprite.texture;
+        Rect source = sprite.textureRect;
+
+        // 计算当前Sprite所在的纹理区域
+        Rect uv = new Rect(
+            source.x / texture.width,
+            source.y / texture.height,
+            source.width / texture.width,
+            source.height / texture.height
+        );
+
+        // 保持原始图标比例
+        float scale = Mathf.Min(
+            rect.width / source.width,
+            rect.height / source.height
+        );
+
+        float width = source.width * scale;
+        float height = source.height * scale;
+
+        Rect target = new Rect(
+            rect.center.x - width / 2f,
+            rect.center.y - height / 2f,
+            width,
+            height
+        );
+
+        GUI.DrawTextureWithTexCoords(
+            target,
+            texture,
+            uv,
+            true
+        );
+    }
     private void Start()
     {
         InitializePreparation();
@@ -264,85 +305,6 @@ public class PreparationUI : MonoBehaviour
         }
     }
 
-    // 临时备战UI
-    private void OnGUI()
-    {
-        float scale = Mathf.Min(
-            Screen.width / 1280f,
-            Screen.height / 720f
-        );
-
-        Matrix4x4 oldMatrix = GUI.matrix;
-
-        GUI.matrix = Matrix4x4.TRS(
-            new Vector3(
-                (Screen.width - 1280f * scale) / 2f,
-                (Screen.height - 720f * scale) / 2f,
-                0f
-            ),
-            Quaternion.identity,
-            new Vector3(scale, scale, 1f)
-        );
-
-        GUIStyle titleStyle =
-            new GUIStyle(GUI.skin.label);
-
-        titleStyle.fontSize = 28;
-        titleStyle.fontStyle = FontStyle.Bold;
-
-        GUIStyle textStyle =
-            new GUIStyle(GUI.skin.label);
-
-        textStyle.fontSize = 18;
-        textStyle.wordWrap = true;
-
-        GUI.Box(
-            new Rect(30, 25, 1220, 670),
-            ""
-        );
-
-        GUI.Label(
-            new Rect(60, 45, 1150, 50),
-            "CRIMSON ECHO - PREPARATION",
-            titleStyle
-        );
-
-        if (isReady)
-        {
-            DrawCharacterPanel(titleStyle, textStyle);
-            DrawEchoPanel(titleStyle, textStyle);
-            DrawStagePanel(titleStyle, textStyle);
-        }
-
-        GUI.Label(
-            new Rect(340, 625, 550, 50),
-            statusMessage,
-            textStyle
-        );
-
-        GUI.enabled = !isTransitioning;
-
-        if (GUI.Button(
-            new Rect(60, 625, 260, 45),
-            "RETURN TO STAGE SELECTION"))
-        {
-            ReturnToStageSelection();
-        }
-
-        GUI.enabled = isReady && !isTransitioning;
-
-        if (GUI.Button(
-            new Rect(940, 625, 270, 45),
-            "START BATTLE"))
-        {
-            StartBattle();
-        }
-
-        GUI.enabled = true;
-
-        GUI.matrix = oldMatrix;
-    }
-
     // 根据存档中的职业查找对应的数据资源
     private ClassDefinition FindClassDefinition(
         CharacterClass characterClass)
@@ -392,431 +354,435 @@ public class PreparationUI : MonoBehaviour
     }
 
 
-    // 绘制单项属性及其变化
-    private void DrawStatRow(
-        string statName,
-        float baseValue,
-        float finalValue,
-        float y,
-        bool isPercentage = false)
+    [Header("Pixel UI Appearance")]
+    [SerializeField] private Font pixelFont;
+    [SerializeField] private Texture2D panelFrame;
+    [SerializeField] private Texture2D buttonFrame;
+    [SerializeField] private Sprite lockedIcon;
+    [SerializeField] private Texture2D warriorPortrait;
+    [SerializeField] private Texture2D archerPortrait;
+    [SerializeField] private Texture2D magePortrait;
+    [SerializeField] private StageArtwork[] stageArtworks;
+    [SerializeField] private EchoArtwork[] echoArtworks;
+
+    [System.Serializable]
+    private class StageArtwork
     {
-        float difference =
-            finalValue - baseValue;
-
-        string finalText = isPercentage
-            ? $"{finalValue * 100f:F1}%"
-            : $"{finalValue:F2}";
-
-        string differenceText = "";
-
-        // 仅在属性真正发生改变时显示差值
-        if (Mathf.Abs(difference) > 0.0001f)
-        {
-            differenceText = isPercentage
-                ? $"{difference * 100f:+0.0;-0.0}%"
-                : $"{difference:+0.00;-0.00}";
-        }
-
-        GUIStyle labelStyle =
-            new GUIStyle(GUI.skin.label);
-
-        labelStyle.fontSize = 15;
-
-        GUIStyle valueStyle =
-            new GUIStyle(labelStyle);
-
-        valueStyle.alignment =
-            TextAnchor.MiddleRight;
-
-        GUIStyle differenceStyle =
-            new GUIStyle(labelStyle);
-
-        differenceStyle.alignment =
-            TextAnchor.MiddleRight;
-
-        // 正向增益显示绿色
-        // 负向变化显示红色
-        differenceStyle.normal.textColor =
-            difference >= 0f
-                ? new Color(0.45f, 0.85f, 0.5f)
-                : new Color(0.95f, 0.4f, 0.4f);
-
-        GUI.Label(
-            new Rect(80, y, 150, 27),
-            statName,
-            labelStyle
-        );
-
-        GUI.Label(
-            new Rect(230, y, 75, 27),
-            finalText,
-            valueStyle
-        );
-
-        GUI.Label(
-            new Rect(310, y, 70, 27),
-            differenceText,
-            differenceStyle
-        );
+        public StageDefinition stage;
+        public Texture2D image;
     }
 
-    // 左侧角色信息及实时属性预览
-    private void DrawCharacterPanel(
-        GUIStyle titleStyle,
-        GUIStyle textStyle)
+    [System.Serializable]
+    private class EchoArtwork
     {
-        GUI.Box(
-            new Rect(60, 115, 340, 480),
-            ""
-        );
+        public string echoId;
+        public Texture2D icon;
+        [TextArea] public string effectDescription;
+    }
 
-        GUI.Label(
-            new Rect(80, 135, 300, 45),
-            "CHARACTER",
-            titleStyle
-        );
+    private static readonly Color Background = new Color32(25, 25, 27, 255);
+    private static readonly Color Panel = new Color32(32, 30, 32, 255);
+    private static readonly Color Gold = new Color32(164, 138, 105, 255);
+    private static readonly Color Ink = new Color32(214, 195, 161, 255);
+    private static readonly Color Crimson = new Color32(102, 50, 56, 255);
+    private static readonly Color Muted = new Color32(147, 141, 132, 255);
+    private static readonly Color Green = new Color32(139, 166, 126, 255);
+    private GUIStyle label;
+    private GUIStyle invisibleButton;
+    private string inspectedEchoId;
+    private bool showStats;
+    private Vector2 stageScroll;
+    private Vector2 detailScroll;
 
-        // 显示当前职业及等级
-        GUI.Label(
-            new Rect(80, 190, 300, 30),
-            $"{saveData.characterClass} | " +
-            $"Lv.{saveData.level}",
-            textStyle
-        );
-
-        GUI.Label(
-            new Rect(80, 220, 300, 30),
-            $"EXP: {saveData.currentExperience:F0}",
-            textStyle
-        );
-
-        if (previewBaseStats == null
-            || previewFinalStats == null)
+    private void OnGUI()
+    {
+        float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
+        if (scale <= 0f) return;
+        Matrix4x4 matrix = GUI.matrix;
+        Color color = GUI.color;
+        Color content = GUI.contentColor;
+        Color background = GUI.backgroundColor;
+        bool enabled = GUI.enabled;
+        try
         {
+            GUI.matrix = Matrix4x4.identity;
+            GUI.color = GUI.contentColor = GUI.backgroundColor = Color.white;
+            GUI.enabled = true;
+            Fill(new Rect(0, 0, Screen.width, Screen.height), Background);
+            GUI.matrix = Matrix4x4.TRS(
+                new Vector3((Screen.width - 1280 * scale) / 2,
+                    (Screen.height - 720 * scale) / 2, 0),
+                Quaternion.identity, new Vector3(scale, scale, 1));
+            if (label == null)
+            {
+                label = new GUIStyle(GUI.skin.label);
+                if (pixelFont != null) label.font = pixelFont;
+                invisibleButton = new GUIStyle(GUIStyle.none);
+            }
+
+            Text(new Rect(30, 9, 305, 48), "CRIMSON ECHO", 30, Crimson, true);
+            Fill(new Rect(350, 11, 2, 36), Gold);
+            Text(new Rect(378, 9, 360, 48), "PREPARATION", 32, Ink, true);
+            Fill(new Rect(755, 29, 490, 2), Gold);
+            Fill(new Rect(6, 62, 1268, 2), Gold);
+
+            bool modal = showStats || inspectedEchoId != null;
+            GUI.enabled = !modal && !isTransitioning;
+            if (isReady)
+            {
+                DrawCharacterPanel();
+                DrawEchoPanel();
+                DrawStagePanel();
+            }
+            if (Button(new Rect(12, 650, 245, 48), "BACK TO MAP"))
+                ReturnToStageSelection();
+            Text(new Rect(270, 632, 590, 70), statusMessage, 16, Ink, false,
+                TextAnchor.MiddleLeft, true);
+            if (Button(new Rect(877, 635, 391, 67), "START BATTLE", isReady, true, 28))
+                StartBattle();
+
+            GUI.enabled = !isTransitioning;
+            if (showStats) DrawStatsModal();
+            else if (inspectedEchoId != null) DrawEchoModal();
+        }
+        finally
+        {
+            GUI.matrix = matrix;
+            GUI.color = color;
+            GUI.contentColor = content;
+            GUI.backgroundColor = background;
+            GUI.enabled = enabled;
+        }
+    }
+
+    private void Fill(Rect rect, Color color)
+    {
+        Color old = GUI.color;
+        GUI.color = color;
+        GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        GUI.color = old;
+    }
+
+    // 像素切角边框；正式纹理可通过 Inspector 更换
+    private void Frame(Rect r, Color color, Texture2D texture = null)
+    {
+        if (texture != null)
+        {
+            GUI.DrawTexture(r, texture, ScaleMode.StretchToFill);
             return;
         }
-
-        StatValues b = previewBaseStats;
-        StatValues f = previewFinalStats;
-
-        // 显示属性列表标题
-        GUI.Label(
-            new Rect(80, 255, 300, 30),
-            "COMBAT ATTRIBUTES",
-            textStyle
-        );
-
-        // 显示最终属性以及残响提供的增幅
-        DrawStatRow(
-            "Max Health",
-            b.maxHealth,
-            f.maxHealth,
-            290
-        );
-
-        DrawStatRow(
-            "Attack Power",
-            b.attackPower,
-            f.attackPower,
-            320
-        );
-
-        DrawStatRow(
-            "Defense",
-            b.defense,
-            f.defense,
-            350
-        );
-
-        DrawStatRow(
-            "Attack Speed",
-            b.attackSpeed,
-            f.attackSpeed,
-            380
-        );
-
-        DrawStatRow(
-            "Critical Rate",
-            b.criticalChance,
-            f.criticalChance,
-            410,
-            true
-        );
-
-        DrawStatRow(
-            "Attack Range",
-            b.attackRange,
-            f.attackRange,
-            440
-        );
-
-        DrawStatRow(
-            "Life Steal",
-            b.lifeSteal,
-            f.lifeSteal,
-            470,
-            true
-        );
-
-        DrawStatRow(
-            "Damage Reduction",
-            b.damageReduction,
-            f.damageReduction,
-            500,
-            true
-        );
-
-        DrawStatRow(
-            "Skill CDR",
-            b.skillCooldownReduction,
-            f.skillCooldownReduction,
-            530,
-            true
-        );
-
-        DrawStatRow(
-            "Max Mana",
-            b.maxMana,
-            f.maxMana,
-            560
-        );
+        const float corner = 3;
+        Fill(new Rect(r.x + corner, r.y, r.width - corner * 2, 2), color);
+        Fill(new Rect(r.x + corner, r.yMax - 2, r.width - corner * 2, 2), color);
+        Fill(new Rect(r.x, r.y + corner, 2, r.height - corner * 2), color);
+        Fill(new Rect(r.xMax - 2, r.y + corner, 2, r.height - corner * 2), color);
+        Fill(new Rect(r.x + 2, r.y + 2, 2, 2), color);
+        Fill(new Rect(r.xMax - 4, r.y + 2, 2, 2), color);
+        Fill(new Rect(r.x + 2, r.yMax - 4, 2, 2), color);
+        Fill(new Rect(r.xMax - 4, r.yMax - 4, 2, 2), color);
     }
 
-    // 中间残响配置区域
-    // 中间残响配置区域
-    private void DrawEchoPanel(
-        GUIStyle titleStyle,
-        GUIStyle textStyle)
+    private void Text(Rect r, string value, int size, Color color, bool bold = false,
+        TextAnchor align = TextAnchor.MiddleLeft, bool wrap = false)
     {
-        GUI.Box(
-            new Rect(420, 115, 410, 480),
-            ""
-        );
+        label.fontSize = size;
+        label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+        label.alignment = align;
+        label.wordWrap = wrap;
+        label.clipping = TextClipping.Clip;
+        label.normal.textColor = color;
+        GUI.Label(r, value ?? "", label);
+    }
 
-        GUI.Label(
-            new Rect(440, 135, 370, 45),
-            "ECHO LOADOUT",
-            titleStyle
-        );
+    private bool Button(Rect r, string caption, bool available = true,
+        bool accent = false, int size = 18)
+    {
+        bool old = GUI.enabled;
+        bool active = old && available && !isTransitioning;
+        bool hover = active && r.Contains(Event.current.mousePosition);
+        Fill(r, active && (accent || hover) ? Crimson : Panel);
+        Frame(r, active ? Gold : Muted, buttonFrame);
+        GUI.enabled = active;
+        bool clicked = GUI.Button(r, GUIContent.none, invisibleButton);
+        GUI.enabled = old;
+        Text(r, caption, size, active ? Ink : Muted, true, TextAnchor.MiddleCenter);
+        return active && clicked;
+    }
 
-        // 当前等级对应的残响携带上限
-        int capacity =
-            EchoLoadoutCalculator.GetSlotCapacity(
-                saveData.level
-            );
+    private void DrawCharacterPanel()
+    {
+        Rect panel = new Rect(9, 78, 310, 538);
+        Fill(panel, Panel);
+        Frame(panel, Gold, panelFrame);
+        Rect portrait = new Rect(13, 82, 302, 377);
+        Texture2D image = saveData.characterClass == CharacterClass.Warrior
+            ? warriorPortrait : saveData.characterClass == CharacterClass.Archer
+                ? archerPortrait : magePortrait;
+        Fill(portrait, new Color32(43, 41, 43, 255));
+        if (image != null) GUI.DrawTexture(portrait, image, ScaleMode.ScaleAndCrop);
+        else Text(portrait, saveData.characterClass + "\nCHARACTER PORTRAIT", 20, Muted,
+            true, TextAnchor.MiddleCenter, true);
 
-        GUI.Label(
-            new Rect(440, 185, 370, 35),
-            $"Equipped: " +
-            $"{draftEchoData.equippedEchoIds.Count}" +
-            $" / {capacity}",
-            textStyle
-        );
-
-        // 显示当前携带槽位
-        for (int i = 0; i < 5; i++)
+        Text(new Rect(23, 462, 282, 32), $"Lv. {saveData.level}  |  {saveData.characterClass}",
+            21, Ink, true);
+        if (previewBaseStats != null && previewFinalStats != null)
         {
-            Rect slotRect = new Rect(
-                440 + i * 72,
-                225,
-                65,
-                65
-            );
+            StatRow("HP", previewBaseStats.maxHealth, previewFinalStats.maxHealth, 496, false, 23, 282);
+            StatRow("ATK", previewBaseStats.attackPower, previewFinalStats.attackPower, 522, false, 23, 282);
+            StatRow("DEF", previewBaseStats.defense, previewFinalStats.defense, 548, false, 23, 282);
+        }
+        if (Button(new Rect(23, 580, 282, 28), "ATTRIBUTE DETAILS", true, false, 14))
+            showStats = true;
+    }
 
-            // 尚未解锁的槽位
+    private void StatRow(string title, float baseValue, float finalValue, float y,
+        bool percent, float x, float width)
+    {
+        float d = finalValue - baseValue;
+        string value = percent ? $"{finalValue * 100:F1}%" : $"{finalValue:F2}";
+        string change = Mathf.Abs(d) <= .0001f ? "" :
+            percent ? $"{d * 100:+0.0;-0.0}%" : $"{d:+0.00;-0.00}";
+        Fill(new Rect(x, y, width, 1), new Color(Gold.r, Gold.g, Gold.b, .5f));
+        Text(new Rect(x + 5, y + 1, width * .44f, 25), title, 17, Ink);
+        Text(new Rect(x + width * .42f, y + 1, width * .31f, 25), value, 17, Ink,
+            false, TextAnchor.MiddleRight);
+        Text(new Rect(x + width * .74f, y + 1, width * .25f, 25), change, 15,
+            d >= 0 ? Green : new Color32(204, 105, 105, 255), false, TextAnchor.MiddleRight);
+    }
+
+    private EchoArtwork GetEchoArt(string id)
+    {
+        if (echoArtworks != null)
+            foreach (EchoArtwork art in echoArtworks)
+                if (art != null && art.echoId == id) return art;
+        return null;
+    }
+
+    private Color RarityColor(EchoDefinition echo)
+    {
+        if (echo == null) return Muted;
+        // 使用现有枚举名称，不新增或修改稀有度枚举
+        switch (echo.rarity.ToString().ToLowerInvariant())
+        {
+            case "common": return Muted;
+            case "uncommon": return Green;
+            case "rare": return new Color32(116, 153, 198, 255);
+            case "epic": return new Color32(168, 130, 190, 255);
+            case "legendary": return new Color32(219, 170, 95, 255);
+            default: return Gold;
+        }
+    }
+
+    private void DrawEchoPanel()
+    {
+        Rect panel = new Rect(327, 78, 502, 538);
+        Fill(panel, Panel);
+        Frame(panel, Gold, panelFrame);
+        int capacity = EchoLoadoutCalculator.GetSlotCapacity(saveData.level);
+        Text(new Rect(340, 95, 475, 36), "ECHO SLOTS", 26, Ink, true, TextAnchor.MiddleCenter);
+        Text(new Rect(340, 132, 475, 22),
+            $"{draftEchoData.equippedEchoIds.Count} / {capacity} EQUIPPED", 15, Muted,
+            false, TextAnchor.MiddleCenter);
+
+        int displayed = Mathf.Max(5, capacity, draftEchoData.equippedEchoIds.Count);
+        float slotWidth = Mathf.Min(87, 470f / displayed - 7);
+        for (int i = 0; i < displayed; i++)
+        {
+            Rect r = new Rect(342 + i * (slotWidth + 7), 157, slotWidth, slotWidth + 7);
             if (i >= capacity)
             {
-                GUI.Box(slotRect, "LOCKED");
-                continue;
+                Fill(r, Background);
+                Frame(r, Muted);
+                if (lockedIcon != null)
+                    DrawEchoSprite(
+                        new Rect(
+                            r.x + 12,
+                            r.y + 12,
+                            r.width - 24,
+                            r.height - 24
+                        ),
+                        lockedIcon
+                    );
+                else Text(r, "LOCKED", 13, Muted, true, TextAnchor.MiddleCenter);
             }
-
-            // 已解锁但未装备残响
-            if (i >= draftEchoData.equippedEchoIds.Count)
+            else if (i >= draftEchoData.equippedEchoIds.Count)
             {
-                GUI.Box(slotRect, "EMPTY");
-                continue;
+                Fill(r, Background);
+                Frame(r, Gold);
+                Text(r, "EMPTY", 14, Muted, false, TextAnchor.MiddleCenter);
             }
-
-            string echoId =
-                draftEchoData.equippedEchoIds[i];
-
-            EchoDefinition echo =
-                echoDatabase.GetEchoById(echoId);
-
-            string slotName = echo != null
-                ? echo.englishName
-                : "Unknown";
-
-            // 点击已装备残响进行卸下
-            GUIStyle slotStyle =
-                new GUIStyle(GUI.skin.button);
-
-            slotStyle.wordWrap = true;
-            slotStyle.fontSize = 11;
-
-            if (GUI.Button(
-                slotRect,
-                slotName,
-                slotStyle))
+            else
             {
-                EchoManualLoadout.TryUnequip(
-                    echoId,
-                    draftEchoData,
-                    out statusMessage
-                );
-
-                // 卸下残响后立即刷新角色属性
-                RefreshStatPreview();
-
-                // 避免本次GUI继续使用旧的槽位数据
-                GUIUtility.ExitGUI();
+                string id = draftEchoData.equippedEchoIds[i];
+                if (EchoTile(r, id, false)) inspectedEchoId = id;
             }
         }
 
-        GUI.Label(
-            new Rect(440, 300, 370, 30),
-            "OWNED ECHOES",
-            textStyle
-        );
-
-        // 显示玩家拥有的全部残响
-        int ownedCount =
-            draftEchoData.ownedEchoIds.Count;
-
-        if (ownedCount == 0)
+        Text(new Rect(340, 281, 475, 42), "AVAILABLE ECHOES", 24, Ink, true, TextAnchor.MiddleCenter);
+        int count = draftEchoData.ownedEchoIds.Count;
+        if (count == 0)
         {
-            GUI.Label(
-                new Rect(440, 340, 370, 50),
-                "No Echoes acquired yet.",
-                textStyle
-            );
-
+            Text(new Rect(345, 360, 465, 50), "No Echoes acquired yet.", 18, Muted,
+                false, TextAnchor.MiddleCenter);
             return;
         }
-
-        // 根据收藏数量计算滚动区域高度
-        float contentHeight =
-            Mathf.Max(220f, ownedCount * 48f);
-
-        echoScrollPosition = GUI.BeginScrollView(
-            new Rect(440, 340, 370, 235),
-            echoScrollPosition,
-            new Rect(0, 0, 345, contentHeight)
-        );
-
-        for (int i = 0; i < ownedCount; i++)
+        float contentHeight = Mathf.Max(270, Mathf.CeilToInt(count / 4f) * 126f);
+        echoScrollPosition = GUI.BeginScrollView(new Rect(343, 331, 470, 271),
+            echoScrollPosition, new Rect(0, 0, 450, contentHeight));
+        string clickedId = null;
+        for (int i = 0; i < count; i++)
         {
-            string echoId =
-                draftEchoData.ownedEchoIds[i];
-
-            EchoDefinition echo =
-                echoDatabase.GetEchoById(echoId);
-
-            if (echo == null)
-                continue;
-
-            float y = i * 48f;
-
-            bool isEquipped =
-                draftEchoData.equippedEchoIds
-                    .Contains(echoId);
-
-            // 显示残响名称
-            GUI.Label(
-                new Rect(0, y, 245, 24),
-                echo.englishName
-            );
-
-            // 显示稀有度和阶级
-            GUI.Label(
-                new Rect(0, y + 20, 245, 20),
-                $"{echo.rarity} | Tier {echo.tier}"
-            );
-
-            // 根据装备状态显示对应按钮
-            if (GUI.Button(
-                new Rect(250, y + 4, 90, 34),
-                isEquipped ? "REMOVE" : "EQUIP"))
-            {
-                bool success;
-
-                if (isEquipped)
-                {
-                    success = EchoManualLoadout.TryUnequip(
-                        echoId,
-                        draftEchoData,
-                        out statusMessage
-                    );
-                }
-                else
-                {
-                    success = EchoManualLoadout.TryEquip(
-                        echoId,
-                        draftEchoData,
-                        echoDatabase,
-                        saveData.characterClass,
-                        saveData.level,
-                        out statusMessage
-                    );
-                }
-
-                // 只有成功改变残响配置时
-                // 才重新计算备战属性
-                if (success)
-                {
-                    RefreshStatPreview();
-                }
-
-            }
+            string id = draftEchoData.ownedEchoIds[i];
+            Rect r = new Rect((i % 4) * 112 + 3, (i / 4) * 126 + 3, 103, 113);
+            if (EchoTile(r, id, true)) clickedId = id;
         }
-
         GUI.EndScrollView();
+        if (clickedId != null) inspectedEchoId = clickedId;
     }
 
-    // 右侧关卡情报区域
-    private void DrawStagePanel(
-        GUIStyle titleStyle,
-        GUIStyle textStyle)
+    private bool EchoTile(Rect r, string id, bool inventory)
     {
-        GUI.Box(
-            new Rect(850, 115, 360, 480),
-            ""
-        );
+        EchoDefinition echo = echoDatabase.GetEchoById(id);
+        EchoArtwork art = GetEchoArt(id);
+        bool equipped = draftEchoData.equippedEchoIds.Contains(id);
+        bool hover = GUI.enabled && r.Contains(Event.current.mousePosition);
+        Fill(r, hover || equipped ? Crimson : Background);
+        Frame(r, RarityColor(echo));
+        Sprite icon = echo != null ? echo.icon : null;
+        string name = echo != null ? echo.englishName : "Unknown";
+        if (icon != null)
+            DrawEchoSprite(
+                new Rect(
+                    r.x + 8,
+                    r.y + 6,
+                    r.width - 16,
+                    r.height - 30
+                ),
+                icon
+            );
+        else
+            Text(new Rect(r.x + 4, r.y + 4, r.width - 8, r.height - 25), name, 15, Ink,
+                true, TextAnchor.MiddleCenter, true);
+        if (inventory)
+            Text(new Rect(r.x + 2, r.yMax - 23, r.width - 4, 20), equipped ? "EQUIPPED" :
+                echo != null ? $"TIER {echo.tier}" : "UNKNOWN", 12, equipped ? Ink : Muted,
+                true, TextAnchor.MiddleCenter);
+        else if (icon != null)
+            Text(new Rect(r.x + 2, r.yMax - 20, r.width - 4, 18), $"T{(echo != null ? echo.tier.ToString() : "?")}", 12, Ink,
+                true, TextAnchor.MiddleCenter);
+        return GUI.Button(r, GUIContent.none, invisibleButton);
+    }
 
-        GUI.Label(
-            new Rect(870, 135, 320, 45),
-            "STAGE BRIEFING",
-            titleStyle
-        );
+    private void DrawStagePanel()
+    {
+        Rect panel = new Rect(838, 78, 433, 538);
+        Fill(panel, Panel);
+        Frame(panel, Gold, panelFrame);
+        Rect preview = new Rect(842, 82, 425, 272);
+        Fill(preview, new Color32(43, 41, 43, 255));
+        Texture2D image = null;
+        if (stageArtworks != null)
+            foreach (StageArtwork art in stageArtworks)
+                if (art != null && art.stage == selectedStage) { image = art.image; break; }
+        if (image != null) GUI.DrawTexture(preview, image, ScaleMode.ScaleAndCrop);
+        else Text(preview, "STAGE PREVIEW", 22, Muted, true, TextAnchor.MiddleCenter);
+        Fill(new Rect(842, 354, 425, 2), Gold);
+        Text(new Rect(858, 360, 394, 54), selectedStage.stageName.ToUpperInvariant(), 27, Ink,
+            true, TextAnchor.MiddleLeft, true);
+        Text(new Rect(858, 416, 394, 32), $"Recommended Lv. {selectedStage.recommendedLevel}", 20, Ink);
+        Fill(new Rect(858, 454, 394, 2), Gold);
 
-        GUI.Label(
-            new Rect(870, 200, 320, 55),
-            selectedStage.stageName,
-            textStyle
-        );
+        GUIStyle desc = new GUIStyle(label);
+        desc.fontSize = 18;
+        desc.fontStyle = FontStyle.Normal;
+        desc.alignment = TextAnchor.UpperLeft;
+        desc.wordWrap = true;
+        desc.normal.textColor = Ink;
+        string description = selectedStage.description ?? "";
+        float h = Mathf.Max(112, desc.CalcHeight(new GUIContent(description), 371));
+        stageScroll = GUI.BeginScrollView(new Rect(858, 466, 394, 112), stageScroll,
+            new Rect(0, 0, 371, h));
+        GUI.Label(new Rect(0, 0, 371, h), description, desc);
+        GUI.EndScrollView();
+        bool cleared = campaignProgress.IsCleared(selectedStage.stageId);
+        Text(new Rect(858, 580, 394, 29), cleared ? "PREVIOUSLY CLEARED" : "NOT CLEARED",
+            15, cleared ? Green : Muted, true);
+    }
 
-        GUI.Label(
-            new Rect(870, 265, 320, 35),
-            $"Recommended Lv. " +
-            $"{selectedStage.recommendedLevel}",
-            textStyle
-        );
+    private void ModalBackground(Rect r, string heading)
+    {
+        Fill(new Rect(0, 0, 1280, 720), new Color(0, 0, 0, .8f));
+        Fill(r, Background);
+        Frame(r, Gold, panelFrame);
+        Text(new Rect(r.x + 22, r.y + 12, r.width - 44, 44), heading, 25, Ink, true,
+            TextAnchor.MiddleCenter);
+        Fill(new Rect(r.x + 20, r.y + 62, r.width - 40, 2), Gold);
+    }
 
-        GUI.Label(
-            new Rect(870, 315, 320, 150),
-            selectedStage.description ?? "",
-            textStyle
-        );
+    private void DrawStatsModal()
+    {
+        ModalBackground(new Rect(345, 105, 590, 510), "COMBAT ATTRIBUTES");
+        Text(new Rect(370, 174, 540, 25), $"EXP: {saveData.currentExperience:F0}", 18, Ink);
+        StatValues b = previewBaseStats;
+        StatValues f = previewFinalStats;
+        if (b != null && f != null)
+        {
+            StatRow("Max Health", b.maxHealth, f.maxHealth, 206, false, 370, 540);
+            StatRow("Attack Power", b.attackPower, f.attackPower, 237, false, 370, 540);
+            StatRow("Defense", b.defense, f.defense, 268, false, 370, 540);
+            StatRow("Attack Speed", b.attackSpeed, f.attackSpeed, 299, false, 370, 540);
+            StatRow("Critical Rate", b.criticalChance, f.criticalChance, 330, true, 370, 540);
+            StatRow("Attack Range", b.attackRange, f.attackRange, 361, false, 370, 540);
+            StatRow("Life Steal", b.lifeSteal, f.lifeSteal, 392, true, 370, 540);
+            StatRow("Damage Reduction", b.damageReduction, f.damageReduction, 423, true, 370, 540);
+            StatRow("Skill CDR", b.skillCooldownReduction, f.skillCooldownReduction, 454, true, 370, 540);
+            StatRow("Max Mana", b.maxMana, f.maxMana, 485, false, 370, 540);
+        }
+        if (Button(new Rect(520, 553, 240, 43), "CLOSE")) showStats = false;
+    }
 
-        string clearStatus =
-            campaignProgress.IsCleared(selectedStage.stageId)
-                ? "Previously Cleared"
-                : "Not Cleared";
-
-        GUI.Label(
-            new Rect(870, 510, 320, 35),
-            clearStatus,
-            textStyle
-        );
+    private void DrawEchoModal()
+    {
+        string id = inspectedEchoId;
+        EchoDefinition echo = echoDatabase.GetEchoById(id);
+        EchoArtwork art = GetEchoArt(id);
+        ModalBackground(new Rect(350, 125, 580, 470), echo != null ? echo.englishName : "UNKNOWN ECHO");
+        Rect icon = new Rect(375, 205, 115, 115);
+        Fill(icon, Panel);
+        Frame(icon, RarityColor(echo));
+        if (echo != null && echo.icon != null)
+            DrawEchoSprite(icon, echo.icon);
+        else Text(icon, echo != null ? echo.englishName : "?", 17, Ink, true, TextAnchor.MiddleCenter, true);
+        bool equipped = draftEchoData.equippedEchoIds.Contains(id);
+        Text(new Rect(510, 210, 390, 35),
+            echo != null ? $"{echo.rarity}  |  Tier {echo.tier}" : "Unknown", 20, RarityColor(echo), true);
+        Text(new Rect(510, 253, 390, 35), equipped ? "EQUIPPED" : "NOT EQUIPPED", 18, Ink);
+        string description = art != null && !string.IsNullOrEmpty(art.effectDescription)
+            ? art.effectDescription : "Effect description not assigned.";
+        GUIStyle desc = new GUIStyle(label);
+        desc.fontSize = 17;
+        desc.wordWrap = true;
+        desc.alignment = TextAnchor.UpperLeft;
+        desc.normal.textColor = Ink;
+        float h = Mathf.Max(95, desc.CalcHeight(new GUIContent(description), 500));
+        detailScroll = GUI.BeginScrollView(new Rect(375, 333, 530, 95), detailScroll,
+            new Rect(0, 0, 500, h));
+        GUI.Label(new Rect(0, 0, 500, h), description, desc);
+        GUI.EndScrollView();
+        Text(new Rect(375, 432, 530, 58), statusMessage, 16, Ink, false, TextAnchor.MiddleLeft, true);
+        if (Button(new Rect(375, 529, 180, 44), "CLOSE"))
+        {
+            inspectedEchoId = null;
+            detailScroll = Vector2.zero;
+            return;
+        }
+        if (Button(new Rect(575, 529, 330, 44), equipped ? "REMOVE" : "EQUIP", equipped || echo != null, true))
+        {
+            bool success = equipped
+                ? EchoManualLoadout.TryUnequip(id, draftEchoData, out statusMessage)
+                : EchoManualLoadout.TryEquip(id, draftEchoData, echoDatabase,
+                    saveData.characterClass, saveData.level, out statusMessage);
+            if (success) RefreshStatPreview();
+        }
     }
 }

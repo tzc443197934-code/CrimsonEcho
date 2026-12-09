@@ -141,6 +141,7 @@ GameObject:
   - component: {fileID: 4367180199668824183}
   - component: {fileID: 2258543508430285163}
   - component: {fileID: 5208947044325549094}
+  - component: {fileID: -8863008084943692950}
   m_Layer: 6
   m_Name: Goblin
   m_TagString: Untagged
@@ -294,7 +295,7 @@ Rigidbody2D:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
@@ -313,6 +314,15 @@ MonoBehaviour:
   moveSpeed: 2.8
   detectionRange: 12
   stoppingDistance: 0.95
+  agentRadius: 0.4
+  repathInterval: 0.5
+  waypointTolerance: 0.08
+  positionSpacing: 0.2
+  positionSamples: 16
+  collisionSkin: 0.12
+  avoidanceLookAhead: 0.3
+  showPath: 1
+  avoidanceSideHoldTime: 0.6
 --- !u!114 &-4571246593855939517
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -343,6 +353,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4e873a23d5ca474da52f185f6475b95, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttack
+  attackType: 0
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 10
+  projectileMaxDistance: 12
+  projectileSpawnOffset: 0.15
+  projectileTargetLayer:
+    serializedVersion: 2
+    m_Bits: 1
+  projectileWarningAngle: 6
+  areaRadius: 1.6
+  areaObstacleLayer:
+    serializedVersion: 2
+    m_Bits: 0
   attackDamage: 18
   attackRange: 1.2
   attackAngle: 100
@@ -399,6 +422,21 @@ MonoBehaviour:
   windupScale: 0.9
   swingAngle: 100
   strikeDuration: 0.15
+--- !u!114 &-8863008084943692950
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3037126820387440084}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ab8776d54f66e94f88f6b018d21fde0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySeparation
+  separationRadius: 1.1
+  separationStrength: 1.2
+  maxSteeringAngle: 65
 --- !u!1 &3824342294264122246
 GameObject:
   m_ObjectHideFlags: 0

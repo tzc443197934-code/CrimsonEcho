@@ -16,7 +16,7 @@ MonoBehaviour:
   echoName: "\u751F\u547D\u5723\u5370 I"
   englishName: Seal of Life I
   description: Max Health 10%
-  icon: {fileID: 0}
+  icon: {fileID: -2079042155409260494, guid: 2c7df5a95cf86e941bebfb72c046bdea, type: 3}
   echoType: 0
   rarity: 0
   category: 2

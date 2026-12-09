@@ -298,15 +298,37 @@ public static class SaveSystem
     }
 
     // 删除开发测试存档
+    // 删除当前使用的存档
+    // 保留原有接口，兼容之前的开发测试功能
     public static bool DeleteSave()
     {
+        return DeleteSlot(ActiveSlot);
+    }
+
+
+    // 删除指定槽位的存档
+    public static bool DeleteSlot(int slot)
+    {
+        // 检查槽位编号是否合法
+        if (slot < 1 || slot > MaxSaveSlots)
+            return false;
+
         try
         {
-            File.Delete(SavePath);
-            File.Delete(BackupPath);
-            File.Delete(SavePath + ".tmp");
+            string path = GetSavePath(slot);
 
-            Debug.Log("Development save deleted.");
+            // 删除临时文件
+            File.Delete(path + ".tmp");
+
+            // 删除备份存档，防止旧数据被恢复
+            File.Delete(path + ".bak");
+
+            // 删除正式存档
+            File.Delete(path);
+
+            Debug.Log(
+                $"Save Slot {slot:D2} deleted."
+            );
 
             return true;
         }

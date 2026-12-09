@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // 管理关卡目标、胜负判定、结算与场景衔接
 [DisallowMultipleComponent]
@@ -23,6 +24,11 @@ public class StageBattleController : MonoBehaviour
     [SerializeField]
     private Transform enemiesRoot;
 
+    [Header("Stage Region Objectives")]
+
+    // 当前关卡包含的地图区域
+    [SerializeField]
+    private StageRegionTrigger[] stageRegions;
 
     [Header("Runtime Information")]
 
@@ -60,6 +66,12 @@ public class StageBattleController : MonoBehaviour
     private bool resultSaved;
     private bool isTransitioning;
     private bool ownsPause;
+
+    // 是否由玩家手动暂停战斗
+    private bool manuallyPaused;
+
+    // 是否正在查看操作说明
+    private bool showingPauseControls;
 
     private string statusMessage = "";
 
@@ -105,34 +117,28 @@ public class StageBattleController : MonoBehaviour
         startingLevel =
             progression.CurrentLevel;
 
-        // 只统计Enemies父物体下的有效敌人
-        Health[] enemies =
-            enemiesRoot.GetComponentsInChildren<Health>();
 
+        // 统计全部配置好的关卡敌人
+        // 包含尚未激活的区域与波次
+        Health[] enemies =
+            enemiesRoot.GetComponentsInChildren<Health>(true);
+
+        totalEnemies = 0;
+        defeatedEnemies = 0;
+
+        // 使用统一接口登记初始敌人
         foreach (Health enemy in enemies)
         {
-            if (enemy == null
-                || enemy == playerHealth
-                || enemy.IsDead
-                || trackedEnemies.Contains(enemy))
-            {
-                continue;
-            }
-
-            trackedEnemies.Add(enemy);
-
-            // 监听现有的敌人死亡事件
-            enemy.OnDeath += HandleEnemyDeath;
+            RegisterEnemy(enemy);
         }
 
-        totalEnemies =
-            trackedEnemies.Count;
-
-        // 防止空关卡自动判定胜利
-        if (totalEnemies == 0)
+        // 允许初始没有怪物的动态刷新关卡
+        // 但必须存在必要区域目标
+        if (totalEnemies == 0 &&
+            GetRequiredRegionCount() == 0)
         {
             Debug.LogError(
-                "No valid stage enemies found."
+                "No valid stage objectives found."
             );
 
             return;
@@ -145,6 +151,130 @@ public class StageBattleController : MonoBehaviour
             $"{currentStage.stageId} | " +
             $"Enemies: {totalEnemies}"
         );
+    }
+
+    // 登记需要参与关卡通关判定的敌人
+    public bool RegisterEnemy(Health enemy)
+    {
+        if (state != BattleState.Fighting ||
+            enemy == null ||
+            enemy == playerHealth ||
+            enemy.IsDead ||
+            trackedEnemies.Contains(enemy))
+        {
+            return false;
+        }
+
+        trackedEnemies.Add(enemy);
+
+        // 监听新敌人的死亡事件
+        enemy.OnDeath += HandleEnemyDeath;
+
+        // 更新当前关卡敌人总数
+        totalEnemies++;
+
+        return true;
+    }
+
+    // 获取当前区域推进目标
+    private string GetRegionObjectiveText()
+    {
+        if (stageRegions == null)
+            return "";
+
+        // 优先显示正在进行的必要区域
+        foreach (StageRegionTrigger region
+            in stageRegions)
+        {
+            if (region != null &&
+                region.RequiredForVictory &&
+                region.IsActive)
+            {
+                return $"Clear {region.RegionName}";
+            }
+        }
+
+        // 提示下一个尚未完成的必要区域
+        foreach (StageRegionTrigger region
+            in stageRegions)
+        {
+            if (region != null &&
+                region.RequiredForVictory &&
+                !region.IsCompleted)
+            {
+                return $"Proceed to {region.RegionName}";
+            }
+        }
+
+        return "All required regions completed";
+    }
+
+    // 获取必须完成的区域数量
+    private int GetRequiredRegionCount()
+    {
+        int count = 0;
+
+        if (stageRegions == null)
+            return count;
+
+        foreach (StageRegionTrigger region
+            in stageRegions)
+        {
+            if (region != null &&
+                region.RequiredForVictory)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+
+    // 获取已经完成的必要区域数量
+    private int GetCompletedRequiredRegionCount()
+    {
+        int count = 0;
+
+        if (stageRegions == null)
+            return count;
+
+        foreach (StageRegionTrigger region
+            in stageRegions)
+        {
+            if (region != null &&
+                region.RequiredForVictory &&
+                region.IsCompleted)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+
+    // 检查必要区域是否全部完成
+    private bool AreRequiredRegionsCompleted()
+    {
+        if (stageRegions == null)
+            return true;
+
+        foreach (StageRegionTrigger region
+            in stageRegions)
+        {
+            // 配置中存在空引用时不允许提前通关
+            if (region == null)
+                return false;
+
+            if (region.RequiredForVictory &&
+                !region.IsCompleted)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
 
@@ -168,13 +298,43 @@ public class StageBattleController : MonoBehaviour
 
     private void Update()
     {
-        if (!isReady
-            || state != BattleState.Fighting)
+        if (!isReady ||
+            state != BattleState.Fighting)
         {
             return;
         }
 
-        // 记录实际战斗时间，不包含暂停时间
+        // 检测 ESC 暂停输入
+        Keyboard keyboard = Keyboard.current;
+
+        if (keyboard != null &&
+            keyboard.escapeKey.wasPressedThisFrame)
+        {
+            if (manuallyPaused)
+            {
+                // 在操作说明页面时优先返回暂停菜单
+                if (showingPauseControls)
+                {
+                    showingPauseControls = false;
+                }
+                else
+                {
+                    ResumeManualPause();
+                }
+            }
+            else
+            {
+                TryManualPause();
+            }
+        }
+
+        // 暂停期间不记录战斗时间
+        if (manuallyPaused ||
+            Time.timeScale <= 0f)
+        {
+            return;
+        }
+
         battleDuration += Time.deltaTime;
     }
 
@@ -202,8 +362,10 @@ public class StageBattleController : MonoBehaviour
             return;
         }
 
-        // 全部目标敌人死亡后判定胜利
-        if (defeatedEnemies >= totalEnemies)
+        // 所有必要区域及已登记的敌人
+        // 均完成后才允许判定胜利
+        if (AreRequiredRegionsCompleted() &&
+            defeatedEnemies >= totalEnemies)
         {
             FinishBattle(true);
         }
@@ -365,10 +527,291 @@ public class StageBattleController : MonoBehaviour
         }
 
         // 离开结算场景后恢复游戏时间
-        if (ownsPause)
+        // 场景销毁时恢复由本控制器产生的暂停
+        if (ownsPause || manuallyPaused)
+        {
             Time.timeScale = 1f;
+        }
     }
 
+    // HUD主题颜色，与备战界面保持统一
+    [SerializeField]
+    private Font hudFont;
+
+    private static readonly Color hudBackground =
+        new Color32(25, 25, 27, 235);
+
+    private static readonly Color hudGold =
+        new Color32(164, 138, 105, 255);
+
+    private static readonly Color hudText =
+        new Color32(214, 195, 161, 255);
+
+    private static readonly Color hudCrimson =
+        new Color32(102, 50, 56, 255);
+
+    private static readonly Color hudGreen =
+        new Color32(139, 166, 126, 255);
+
+    private static readonly Color hudMuted =
+        new Color32(119, 115, 108, 255);
+
+
+    // 绘制纯色UI区域
+    private void DrawHUDRect(
+        Rect rect,
+        Color color
+    )
+    {
+        Color oldColor = GUI.color;
+
+        GUI.color = color;
+
+        GUI.DrawTexture(
+            rect,
+            Texture2D.whiteTexture
+        );
+
+        GUI.color = oldColor;
+    }
+
+
+    // 绘制统一的古铜色边框
+    private void DrawHUDBorder(
+        Rect rect,
+        Color color
+    )
+    {
+        DrawHUDRect(
+            new Rect(
+                rect.x,
+                rect.y,
+                rect.width,
+                1.5f
+            ),
+            color
+        );
+
+        DrawHUDRect(
+            new Rect(
+                rect.x,
+                rect.yMax - 1.5f,
+                rect.width,
+                1.5f
+            ),
+            color
+        );
+
+        DrawHUDRect(
+            new Rect(
+                rect.x,
+                rect.y,
+                1.5f,
+                rect.height
+            ),
+            color
+        );
+
+        DrawHUDRect(
+            new Rect(
+                rect.xMax - 1.5f,
+                rect.y,
+                1.5f,
+                rect.height
+            ),
+            color
+        );
+    }
+
+
+    // 区域进度及关卡情报HUD
+    private void DrawBattleHUD()
+    {
+        Rect panelRect =
+            new Rect(425, 20, 430, 112);
+
+        DrawHUDRect(
+            panelRect,
+            hudBackground
+        );
+
+        DrawHUDBorder(
+            panelRect,
+            hudGold
+        );
+
+        GUIStyle title =
+            new GUIStyle(GUI.skin.label);
+
+        if (hudFont != null)
+            title.font = hudFont;
+
+        title.fontSize = 20;
+        title.fontStyle = FontStyle.Bold;
+
+        title.alignment =
+            TextAnchor.MiddleCenter;
+
+        title.normal.textColor = hudText;
+
+        GUIStyle text =
+            new GUIStyle(title);
+
+        text.fontSize = 15;
+        text.fontStyle = FontStyle.Normal;
+
+        GUI.Label(
+            new Rect(435, 24, 410, 27),
+            currentStage.stageName,
+            title
+        );
+
+        int requiredCount =
+            GetRequiredRegionCount();
+
+        int completedCount =
+            GetCompletedRequiredRegionCount();
+
+        // 根据必要区域数量自动调整节点宽度
+        float nodeWidth = Mathf.Min(
+            30f,
+            350f / Mathf.Max(1, requiredCount)
+        );
+
+        float spacing = Mathf.Min(
+            18f,
+            50f / Mathf.Max(1, requiredCount)
+        );
+
+        float totalWidth =
+            requiredCount * nodeWidth
+            + Mathf.Max(
+                0,
+                requiredCount - 1
+            ) * spacing;
+
+        float startX =
+            640f - totalWidth / 2f;
+
+        int index = 0;
+
+        if (stageRegions != null)
+        {
+            foreach (
+                StageRegionTrigger region
+                in stageRegions
+            )
+            {
+                if (region == null ||
+                    !region.RequiredForVictory)
+                {
+                    continue;
+                }
+
+                float x =
+                    startX +
+                    index * (nodeWidth + spacing);
+
+                Rect nodeRect = new Rect(
+                    x,
+                    55,
+                    nodeWidth,
+                    27
+                );
+
+                // 绘制区域之间的视觉连接线
+                if (index > 0)
+                {
+                    DrawHUDRect(
+                        new Rect(
+                            x - spacing,
+                            67,
+                            spacing,
+                            2
+                        ),
+                        hudGold
+                    );
+                }
+
+                Color nodeColor =
+                    new Color32(39, 36, 38, 255);
+
+                Color borderColor = hudMuted;
+
+                if (region.IsCompleted)
+                {
+                    nodeColor =
+                        new Color32(42, 58, 45, 255);
+
+                    borderColor = hudGreen;
+                }
+                else if (region.IsActive)
+                {
+                    nodeColor = hudCrimson;
+                    borderColor = hudGold;
+                }
+
+                DrawHUDRect(
+                    nodeRect,
+                    nodeColor
+                );
+
+                DrawHUDBorder(
+                    nodeRect,
+                    borderColor
+                );
+
+                // 节点优先显示原有RegionId的后缀
+                string regionId =
+                    region.RegionId ?? "";
+
+                int separator =
+                    regionId.LastIndexOf('_');
+
+                string nodeName =
+                    separator >= 0 &&
+                    separator < regionId.Length - 1
+                        ? regionId.Substring(
+                            separator + 1
+                        )
+                        : (index + 1).ToString();
+
+                text.normal.textColor =
+                    region.IsCompleted
+                        ? hudGreen
+                        : hudText;
+
+                GUI.Label(
+                    nodeRect,
+                    nodeName,
+                    text
+                );
+
+                index++;
+            }
+        }
+
+        text.normal.textColor = hudText;
+
+        GUI.Label(
+            new Rect(435, 84, 410, 21),
+            $"Enemies: {defeatedEnemies}/{totalEnemies}" +
+            $"    Regions: {completedCount}/{requiredCount}",
+            text
+        );
+
+        text.fontSize = 14;
+
+        string objective = requiredCount > 0
+            ? GetRegionObjectiveText()
+            : "Eliminate all enemies";
+
+        GUI.Label(
+            new Rect(435, 105, 410, 23),
+            objective,
+            text
+        );
+    }
 
     // 绘制临时关卡目标及结算界面
     private void OnGUI()
@@ -412,92 +855,24 @@ public class StageBattleController : MonoBehaviour
             TextAnchor.MiddleCenter;
 
         // 战斗进行中显示击杀目标
+        // 战斗进行中显示正式关卡进度HUD
         if (state == BattleState.Fighting)
         {
-            GUI.Box(
-                new Rect(440, 20, 400, 75),
-                ""
-            );
-
-            GUI.Label(
-                new Rect(450, 24, 380, 30),
-                currentStage.stageName,
-                textStyle
-            );
-
-            GUI.Label(
-                new Rect(450, 54, 380, 30),
-                $"Enemies Defeated: " +
-                $"{defeatedEnemies}/{totalEnemies}",
-                textStyle
-            );
-
-            GUI.matrix = oldMatrix;
-            GUI.depth = oldDepth;
-
-            return;
-        }
-
-        // 战斗结算面板
-        GUI.Box(
-            new Rect(290, 125, 700, 470),
-            ""
-        );
-
-        // 胜利使用金色，失败使用红色
-        titleStyle.normal.textColor =
-            state == BattleState.Victory
-                ? new Color(0.9f, 0.75f, 0.4f)
-                : new Color(0.9f, 0.35f, 0.35f);
-
-        GUI.Label(
-            new Rect(310, 145, 660, 65),
-            state == BattleState.Victory
-                ? "VICTORY"
-                : "DEFEAT",
-            titleStyle
-        );
-
-        GUI.Label(
-            new Rect(320, 215, 640, 35),
-            currentStage.stageName,
-            textStyle
-        );
-
-        GUI.Label(
-            new Rect(320, 265, 640, 35),
-            $"Enemies Defeated: " +
-            $"{defeatedEnemies}/{totalEnemies}",
-            textStyle
-        );
-
-        GUI.Label(
-            new Rect(320, 305, 640, 35),
-            $"Battle Time: {battleDuration:F1}s",
-            textStyle
-        );
-
-        GUI.Label(
-            new Rect(320, 345, 640, 35),
-            $"Level: {startingLevel} -> " +
-            $"{progression.CurrentLevel}",
-            textStyle
-        );
-
-        GUI.Label(
-            new Rect(320, 395, 640, 35),
-            statusMessage,
-            textStyle
-        );
-
-        // 保存失败时允许重试
-        if (!resultSaved)
-        {
-            if (GUI.Button(
-                new Rect(500, 465, 280, 50),
-                "RETRY SAVE"))
+            // 残响选择期间不绘制关卡目标HUD
+            // 防止IMGUI遮挡残响选择界面的标题
+            if (progression.PendingEchoRewards == 0)
             {
-                SaveBattleResult();
+                DrawBattleHUD();
+            }
+
+            if (manuallyPaused)
+            {
+                DrawPauseMenu();
+            }
+            else if (Time.timeScale > 0f &&
+                     progression.PendingEchoRewards == 0)
+            {
+                DrawPauseButton();
             }
 
             GUI.matrix = oldMatrix;
@@ -506,39 +881,663 @@ public class StageBattleController : MonoBehaviour
             return;
         }
 
-        GUI.enabled = !isTransitioning;
-
-        if (GUI.Button(
-            new Rect(320, 455, 200, 75),
-            "STAGE SELECTION"))
-        {
-            ReturnToStageSelection();
-        }
-
-        if (GUI.Button(
-            new Rect(540, 455, 200, 75),
-            "RETRY STAGE"))
-        {
-            RetryStage();
-        }
-
-        // 下一关尚未解锁或战斗失败时禁用按钮
-        GUI.enabled =
-            !isTransitioning
-            && GetAvailableNextStage() != null;
-
-        if (GUI.Button(
-            new Rect(760, 455, 200, 75),
-            "NEXT STAGE"))
-        {
-            EnterNextStage();
-        }
+        // 绘制正式布局的战斗结算面板
+        DrawBattleResultPanel();
 
         GUI.enabled = true;
         GUI.matrix = oldMatrix;
         GUI.depth = oldDepth;
     }
 
+    // 检查当前是否允许手动暂停
+    private bool CanManualPause()
+    {
+        return isReady &&
+            state == BattleState.Fighting &&
+            !isTransitioning &&
+            !manuallyPaused &&
+            playerHealth != null &&
+            !playerHealth.IsDead &&
+            progression != null &&
+            progression.PendingEchoRewards == 0 &&
+            Time.timeScale > 0f;
+    }
+
+
+    // 手动暂停战斗
+    private void TryManualPause()
+    {
+        if (!CanManualPause())
+            return;
+
+        manuallyPaused = true;
+
+        showingPauseControls = false;
+
+        Time.timeScale = 0f;
+    }
+
+
+    // 恢复手动暂停
+    private void ResumeManualPause()
+    {
+        // 只能恢复由本菜单产生的暂停
+        if (!manuallyPaused)
+            return;
+
+        manuallyPaused = false;
+
+        showingPauseControls = false;
+
+        // 不解除结算系统或残响系统的暂停
+        if (state == BattleState.Fighting &&
+            !ownsPause &&
+            progression != null &&
+            progression.PendingEchoRewards == 0)
+        {
+            Time.timeScale = 1f;
+        }
+    }
+
+
+    // 绘制右下角暂停按钮
+    private void DrawPauseButton()
+    {
+        if (DrawResultButton(
+            new Rect(1110, 648, 140, 42),
+            "II  PAUSE",
+            false,
+            CanManualPause()))
+        {
+            TryManualPause();
+        }
+    }
+
+
+    // 绘制暂停菜单
+    private void DrawPauseMenu()
+    {
+        Color panelColor =
+            new Color32(25, 25, 27, 255);
+
+        Color borderColor =
+            new Color32(152, 125, 93, 255);
+
+        Color textColor =
+            new Color32(214, 195, 161, 255);
+
+        Color mutedColor =
+            new Color32(170, 154, 128, 255);
+
+        Color crimsonColor =
+            new Color32(164, 77, 80, 255);
+
+        // 背景遮罩
+        DrawResultRect(
+            new Rect(0, 0, 1280, 720),
+            new Color(0f, 0f, 0f, 0.72f)
+        );
+
+        // 主面板
+        DrawResultFrame(
+            new Rect(400, 70, 480, 580),
+            panelColor,
+            borderColor
+        );
+
+        DrawResultFrame(
+            new Rect(410, 80, 460, 560),
+            panelColor,
+            new Color32(81, 72, 60, 255)
+        );
+
+        // 游戏名称
+        DrawResultLabel(
+            new Rect(430, 100, 420, 32),
+            "C R I M S O N   E C H O",
+            18,
+            crimsonColor,
+            true
+        );
+
+        // 暂停标题
+        DrawResultLabel(
+            new Rect(430, 140, 420, 65),
+            showingPauseControls
+                ? "C O N T R O L S"
+                : "P A U S E D",
+            38,
+            textColor,
+            true
+        );
+
+        // 分隔线
+        DrawResultRect(
+            new Rect(445, 218, 390, 2),
+            borderColor
+        );
+
+        // 查看操作说明
+        if (showingPauseControls)
+        {
+            DrawPauseControls();
+
+            return;
+        }
+
+        // 当前关卡名称
+        DrawResultLabel(
+            new Rect(430, 235, 420, 42),
+            currentStage.stageName,
+            24,
+            textColor,
+            true
+        );
+
+        // 当前关卡完成进度
+        DrawResultLabel(
+            new Rect(430, 280, 420, 34),
+            $"Enemies: {defeatedEnemies}/{totalEnemies}" +
+            $"    Regions: " +
+            $"{GetCompletedRequiredRegionCount()}/" +
+            $"{GetRequiredRegionCount()}",
+            18,
+            mutedColor
+        );
+
+        // 继续游戏
+        if (DrawResultButton(
+            new Rect(445, 335, 390, 60),
+            "RESUME GAME",
+            true,
+            true))
+        {
+            ResumeManualPause();
+        }
+
+        // 查看操作说明
+        if (DrawResultButton(
+            new Rect(445, 410, 390, 60),
+            "CONTROLS",
+            false,
+            true))
+        {
+            showingPauseControls = true;
+        }
+
+        // 预留设置菜单
+        DrawResultButton(
+            new Rect(445, 485, 390, 60),
+            "SETTINGS - COMING SOON",
+            false,
+            false
+        );
+
+        DrawResultRect(
+            new Rect(445, 570, 390, 1),
+            borderColor
+        );
+
+        DrawResultLabel(
+            new Rect(430, 585, 420, 32),
+            "Press ESC to resume",
+            16,
+            mutedColor
+        );
+    }
+
+
+    // 绘制游戏操作说明
+    private void DrawPauseControls()
+    {
+        Color textColor =
+            new Color32(214, 195, 161, 255);
+
+        Color mutedColor =
+            new Color32(170, 154, 128, 255);
+
+        DrawResultLabel(
+            new Rect(445, 240, 390, 42),
+            "W / A / S / D     -     MOVE",
+            20,
+            textColor
+        );
+
+        DrawResultLabel(
+            new Rect(445, 290, 390, 42),
+            "MOUSE     -     AIM",
+            20,
+            textColor
+        );
+
+        DrawResultLabel(
+            new Rect(445, 340, 390, 42),
+            "LMB     -     ATTACK",
+            20,
+            textColor
+        );
+
+        DrawResultLabel(
+            new Rect(445, 390, 390, 42),
+            "SPACE     -     DASH",
+            20,
+            textColor
+        );
+
+        DrawResultLabel(
+            new Rect(445, 440, 390, 42),
+            "ESC     -     PAUSE",
+            20,
+            textColor
+        );
+
+        DrawResultLabel(
+            new Rect(445, 488, 390, 32),
+            "Class skills will be enabled later.",
+            15,
+            mutedColor
+        );
+
+        if (DrawResultButton(
+            new Rect(445, 550, 390, 60),
+            "BACK",
+            false,
+            true))
+        {
+            showingPauseControls = false;
+        }
+    }
+
+    // 绘制战斗结算界面
+    private void DrawBattleResultPanel()
+    {
+        bool victory =
+            state == BattleState.Victory;
+
+        Color panelColor =
+            new Color32(25, 25, 27, 255);
+
+        Color cardColor =
+            new Color32(36, 34, 35, 255);
+
+        Color borderColor =
+            new Color32(152, 125, 93, 255);
+
+        Color textColor =
+            new Color32(214, 195, 161, 255);
+
+        Color mutedColor =
+            new Color32(170, 154, 128, 255);
+
+        Color titleColor = victory
+            ? new Color32(214, 190, 145, 255)
+            : new Color32(172, 76, 80, 255);
+
+        // 背景遮罩
+        DrawResultRect(
+            new Rect(0, 0, 1280, 720),
+            new Color(0f, 0f, 0f, 0.72f)
+        );
+
+        // 结算主面板
+        DrawResultFrame(
+            new Rect(270, 48, 740, 624),
+            panelColor,
+            borderColor
+        );
+
+        DrawResultFrame(
+            new Rect(280, 58, 720, 604),
+            panelColor,
+            new Color32(81, 72, 60, 255)
+        );
+
+        // 主标题
+        DrawResultLabel(
+            new Rect(300, 88, 680, 70),
+            victory ? "V I C T O R Y" : "D E F E A T",
+            46,
+            titleColor,
+            true
+        );
+
+        DrawResultLabel(
+            new Rect(300, 158, 680, 30),
+            victory
+                ? "STAGE COMPLETED"
+                : "BATTLE FAILED",
+            17,
+            mutedColor
+        );
+
+        DrawResultRect(
+            new Rect(320, 202, 640, 2),
+            borderColor
+        );
+
+        // 关卡名称
+        DrawResultLabel(
+            new Rect(310, 218, 660, 44),
+            currentStage.stageName.ToUpperInvariant(),
+            28,
+            textColor,
+            true
+        );
+
+        DrawResultLabel(
+            new Rect(310, 264, 660, 28),
+            $"CHAPTER {currentStage.chapterNumber:D2}" +
+            $"  -  STAGE {currentStage.stageNumber:D2}",
+            16,
+            mutedColor
+        );
+
+        // 将战斗时间转换为分钟和秒
+        int minutes =
+            Mathf.FloorToInt(battleDuration / 60f);
+
+        int seconds =
+            Mathf.FloorToInt(battleDuration % 60f);
+
+        // 三个战斗统计卡片
+        DrawResultStatCard(
+            new Rect(320, 310, 200, 104),
+            "ENEMIES DEFEATED",
+            $"{defeatedEnemies} / {totalEnemies}",
+            cardColor,
+            borderColor,
+            mutedColor,
+            textColor
+        );
+
+        DrawResultStatCard(
+            new Rect(540, 310, 200, 104),
+            "BATTLE TIME",
+            $"{minutes:D2}:{seconds:D2}",
+            cardColor,
+            borderColor,
+            mutedColor,
+            textColor
+        );
+
+        DrawResultStatCard(
+            new Rect(760, 310, 200, 104),
+            "REGIONS CLEARED",
+            $"{GetCompletedRequiredRegionCount()} / " +
+            $"{GetRequiredRegionCount()}",
+            cardColor,
+            borderColor,
+            mutedColor,
+            textColor
+        );
+
+        // 角色等级成长
+        DrawResultFrame(
+            new Rect(320, 430, 640, 58),
+            cardColor,
+            borderColor
+        );
+
+        DrawResultLabel(
+            new Rect(335, 438, 270, 42),
+            "CHARACTER LEVEL",
+            18,
+            mutedColor
+        );
+
+        DrawResultLabel(
+            new Rect(610, 438, 335, 42),
+            $"Lv.{startingLevel}  >  " +
+            $"Lv.{progression.CurrentLevel}",
+            26,
+            textColor,
+            true
+        );
+
+        // 保存结果提示
+        Color saveColor = resultSaved
+            ? new Color32(151, 167, 120, 255)
+            : new Color32(190, 120, 95, 255);
+
+        DrawResultLabel(
+            new Rect(320, 502, 640, 40),
+            statusMessage,
+            18,
+            saveColor
+        );
+
+        DrawResultRect(
+            new Rect(320, 550, 640, 1),
+            borderColor
+        );
+
+        // 保存失败时允许重新保存
+        if (!resultSaved)
+        {
+            if (DrawResultButton(
+                new Rect(490, 574, 300, 54),
+                "RETRY SAVE",
+                true,
+                !isTransitioning))
+            {
+                SaveBattleResult();
+            }
+
+            return;
+        }
+
+        // 返回世界地图
+        if (DrawResultButton(
+            new Rect(320, 574, 200, 54),
+            "WORLD MAP",
+            false,
+            !isTransitioning))
+        {
+            ReturnToStageSelection();
+        }
+
+        // 重新挑战当前关卡
+        if (DrawResultButton(
+            new Rect(540, 574, 200, 54),
+            "RETRY STAGE",
+            false,
+            !isTransitioning))
+        {
+            RetryStage();
+        }
+
+        // 胜利且存在已解锁下一关时才允许进入
+        bool canEnterNext =
+            !isTransitioning &&
+            GetAvailableNextStage() != null;
+
+        if (DrawResultButton(
+            new Rect(760, 574, 200, 54),
+            "NEXT STAGE",
+            true,
+            canEnterNext))
+        {
+            EnterNextStage();
+        }
+    }
+
+
+    // 绘制纯色矩形
+    private void DrawResultRect(
+        Rect rect,
+        Color color)
+    {
+        Color oldColor = GUI.color;
+
+        GUI.color = color;
+
+        GUI.DrawTexture(
+            rect,
+            Texture2D.whiteTexture
+        );
+
+        GUI.color = oldColor;
+    }
+
+
+    // 绘制带古铜色边框的面板
+    private void DrawResultFrame(
+        Rect rect,
+        Color background,
+        Color border)
+    {
+        DrawResultRect(rect, border);
+
+        DrawResultRect(
+            new Rect(
+                rect.x + 2,
+                rect.y + 2,
+                rect.width - 4,
+                rect.height - 4
+            ),
+            background
+        );
+    }
+
+
+    // 绘制统一风格的结算文字
+    private void DrawResultLabel(
+        Rect rect,
+        string content,
+        int fontSize,
+        Color color,
+        bool bold = false)
+    {
+        GUIStyle style =
+            new GUIStyle(GUI.skin.label);
+
+        style.fontSize = fontSize;
+
+        style.alignment =
+            TextAnchor.MiddleCenter;
+
+        style.fontStyle = bold
+            ? FontStyle.Bold
+            : FontStyle.Normal;
+
+        style.normal.textColor = color;
+
+        GUI.Label(rect, content, style);
+    }
+
+
+    // 绘制战斗统计卡片
+    private void DrawResultStatCard(
+        Rect rect,
+        string title,
+        string value,
+        Color background,
+        Color border,
+        Color muted,
+        Color text)
+    {
+        DrawResultFrame(
+            rect,
+            background,
+            border
+        );
+
+        DrawResultLabel(
+            new Rect(
+                rect.x + 5,
+                rect.y + 10,
+                rect.width - 10,
+                26
+            ),
+            title,
+            14,
+            muted
+        );
+
+        DrawResultLabel(
+            new Rect(
+                rect.x + 5,
+                rect.y + 40,
+                rect.width - 10,
+                48
+            ),
+            value,
+            30,
+            text,
+            true
+        );
+    }
+
+
+    // 绘制结算按钮及交互状态
+    private bool DrawResultButton(
+        Rect rect,
+        string content,
+        bool primary,
+        bool interactable)
+    {
+        Color border =
+            new Color32(152, 125, 93, 255);
+
+        Color background = primary
+            ? new Color32(97, 47, 52, 255)
+            : new Color32(36, 34, 35, 255);
+
+        Color textColor =
+            new Color32(214, 195, 161, 255);
+
+        bool hovered =
+            rect.Contains(Event.current.mousePosition);
+
+        // 禁用状态
+        if (!interactable)
+        {
+            background =
+                new Color32(34, 34, 35, 255);
+
+            border =
+                new Color32(70, 67, 63, 255);
+
+            textColor =
+                new Color32(112, 108, 102, 255);
+        }
+        // 鼠标悬停反馈
+        else if (hovered)
+        {
+            background = primary
+                ? new Color32(125, 58, 63, 255)
+                : new Color32(57, 49, 42, 255);
+        }
+
+        DrawResultFrame(
+            rect,
+            background,
+            border
+        );
+
+        DrawResultLabel(
+            rect,
+            content,
+            18,
+            textColor,
+            true
+        );
+
+        bool oldEnabled = GUI.enabled;
+
+        GUI.enabled =
+            oldEnabled && interactable;
+
+        bool clicked = GUI.Button(
+            rect,
+            "",
+            GUIStyle.none
+        );
+
+        GUI.enabled = oldEnabled;
+
+        return clicked;
+    }
 
     // 开发阶段快速测试失败结算
     [ContextMenu("Debug/Defeat Player")]

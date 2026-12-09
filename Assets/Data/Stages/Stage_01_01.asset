@@ -18,7 +18,7 @@ MonoBehaviour:
   stageName: Border Outpost
   description: 
   recommendedLevel: 1
-  battleSceneName: Battle_Test
+  battleSceneName: Stage_01
   initiallyUnlocked: 1
   prerequisiteStageIds: []
   nextStageId: stage_01_02

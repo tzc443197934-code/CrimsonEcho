@@ -16,7 +16,7 @@ MonoBehaviour:
   echoName: "\u950B\u5203\u5370\u8BB0 2"
   englishName: Blade Mark II
   description: Attack Power +15%
-  icon: {fileID: 0}
+  icon: {fileID: 7812093970393318197, guid: 2c7df5a95cf86e941bebfb72c046bdea, type: 3}
   echoType: 0
   rarity: 1
   category: 1

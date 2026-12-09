@@ -16,7 +16,7 @@ MonoBehaviour:
   echoName: "\u730E\u9E70\u4E4B\u773C I"
   englishName: Falcon's Eye I
   description: Critical Chance +5%
-  icon: {fileID: 0}
+  icon: {fileID: -4758448301785395581, guid: 2c7df5a95cf86e941bebfb72c046bdea, type: 3}
   echoType: 0
   rarity: 0
   category: 1

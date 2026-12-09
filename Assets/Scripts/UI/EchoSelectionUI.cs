@@ -15,15 +15,15 @@ public class EchoSelectionUI : MonoBehaviour
 
     [SerializeField]
     private Color overlayColor =
-        new Color(0.035f, 0.04f, 0.055f, 0.96f);
+        new Color32(20, 19, 21, 242);
 
     [SerializeField]
     private Color cardColor =
-        new Color(0.105f, 0.11f, 0.14f, 1f);
+        new Color32(34, 33, 35, 255);
 
     [SerializeField]
     private Color goldColor =
-        new Color(0.87f, 0.77f, 0.56f, 1f);
+        new Color32(214, 195, 161, 255);
 
     private RectTransform overlay;
     private RectTransform cardsContainer;
@@ -73,6 +73,19 @@ public class EchoSelectionUI : MonoBehaviour
         // 确保界面显示于其他HUD上方
         overlay.SetAsLastSibling();
 
+        // 品牌标题及分隔线
+        TMP_Text brand = CreateText("Brand", overlay,
+            "C R I M S O N   E C H O", 22f,
+            new Color32(164, 77, 80, 255));
+        SetAnchorArea(brand.rectTransform,
+            new Vector2(0.1f, 0.94f), new Vector2(0.9f, 0.99f));
+        CreatePanel("HeaderLine", overlay,
+            new Vector2(0.10f, 0.755f), new Vector2(0.90f, 0.758f),
+            new Color32(152, 125, 93, 255));
+        CreatePanel("FooterLine", overlay,
+            new Vector2(0.10f, 0.19f), new Vector2(0.90f, 0.193f),
+            new Color32(152, 125, 93, 255));
+
         // 主标题
         titleText = CreateText(
             "Title",
@@ -113,15 +126,15 @@ public class EchoSelectionUI : MonoBehaviour
 
         SetAnchorArea(
             cardsContainer,
-            new Vector2(0.035f, 0.22f),
-            new Vector2(0.965f, 0.74f)
+            new Vector2(0.10f, 0.22f),
+            new Vector2(0.90f, 0.735f)
         );
 
         HorizontalLayoutGroup layout =
             cardsContainer.gameObject
                 .AddComponent<HorizontalLayoutGroup>();
 
-        layout.spacing = 18f;
+        layout.spacing = 24f;
 
         layout.childAlignment =
             TextAnchor.MiddleCenter;
@@ -249,6 +262,19 @@ public class EchoSelectionUI : MonoBehaviour
 
         cardButtons.Add(button);
 
+        // 内部装饰细框和稀有度色带
+        RectTransform frame = CreatePanel("InnerFrame", inner,
+            new Vector2(0.015f, 0.015f), new Vector2(0.985f, 0.985f),
+            new Color32(81, 72, 60, 255));
+        RectTransform surface = CreatePanel("InnerSurface", frame,
+            Vector2.zero, Vector2.one, cardColor);
+        surface.offsetMin = new Vector2(2f, 2f);
+        surface.offsetMax = new Vector2(-2f, -2f);
+        Color band = rarityColor;
+        band.a = 0.15f;
+        CreatePanel("RarityBand", inner,
+            new Vector2(0.055f, 0.875f), new Vector2(0.945f, 0.97f), band);
+
         // 稀有度
         TMP_Text rarityText = CreateText(
             "Rarity",
@@ -275,6 +301,17 @@ public class EchoSelectionUI : MonoBehaviour
             new Vector2(0.12f, 0.53f),
             new Vector2(0.88f, 0.85f)
         );
+
+        // 图标框独立于图片，避免拉伸图标
+        CreatePanel("IconFrame", inner,
+            new Vector2(0.29f, 0.56f), new Vector2(0.71f, 0.855f),
+            rarityColor).SetSiblingIndex(iconRect.GetSiblingIndex());
+        RectTransform iconBacking = CreatePanel("IconBacking", inner,
+            new Vector2(0.30f, 0.568f), new Vector2(0.70f, 0.847f),
+            new Color32(22, 21, 24, 255));
+        iconBacking.SetSiblingIndex(iconRect.GetSiblingIndex());
+        SetAnchorArea(iconRect, new Vector2(0.33f, 0.59f),
+            new Vector2(0.67f, 0.825f));
 
         Image icon = iconRect.gameObject
             .AddComponent<Image>();
@@ -352,6 +389,10 @@ public class EchoSelectionUI : MonoBehaviour
             new Vector2(0.96f, 0.40f)
         );
 
+        CreatePanel("DescriptionDivider", inner,
+            new Vector2(0.08f, 0.325f), new Vector2(0.92f, 0.329f),
+            new Color32(98, 84, 64, 255));
+
         // 残响具体效果
         TMP_Text description = CreateText(
             "Description",
@@ -367,18 +408,30 @@ public class EchoSelectionUI : MonoBehaviour
             new Vector2(0.93f, 0.32f)
         );
 
+        description.fontSizeMin = 13f;
+
+        // 按钮装饰；整张卡仍可点击
+        RectTransform selectFrame = CreatePanel("SelectFrame", inner,
+            new Vector2(0.1f, 0.035f), new Vector2(0.9f, 0.12f),
+            new Color32(152, 125, 93, 255));
+        RectTransform selectFill = CreatePanel("SelectBackground",
+            selectFrame, Vector2.zero, Vector2.one,
+            new Color32(54, 40, 42, 255));
+        selectFill.offsetMin = new Vector2(2f, 2f);
+        selectFill.offsetMax = new Vector2(-2f, -2f);
+
         // 底部选择提示
         TMP_Text selectText = CreateText(
             "SelectLabel",
             inner,
-            "SELECT",
+            "SELECT ECHO",
             24f,
-            rarityColor
+            goldColor
         );
 
         SetAnchorArea(
             selectText.rectTransform,
-            new Vector2(0.1f, 0.025f),
+            new Vector2(0.1f, 0.035f),
             new Vector2(0.9f, 0.12f)
         );
     }
@@ -434,6 +487,18 @@ public class EchoSelectionUI : MonoBehaviour
 
             Destroy(child.gameObject);
         }
+    }
+
+    // 纯装饰面板不截获点击，保留原卡片 Button 的交互
+    private RectTransform CreatePanel(string objectName, Transform parent,
+        Vector2 min, Vector2 max, Color color)
+    {
+        RectTransform rect = CreateRect(objectName, parent);
+        SetAnchorArea(rect, min, max);
+        Image image = rect.gameObject.AddComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        return rect;
     }
 
     // 创建UI物体

@@ -16,7 +16,7 @@ MonoBehaviour:
   echoName: "\u950B\u5203\u5370\u8BB0 I"
   englishName: Blade Mark I
   description: Attack Power +8%
-  icon: {fileID: 0}
+  icon: {fileID: 8808404292397022491, guid: 2c7df5a95cf86e941bebfb72c046bdea, type: 3}
   echoType: 0
   rarity: 0
   category: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   echoName: "\u75BE\u98CE\u5370\u8BB0 I"
   englishName: Wind Mark I
   description: Attack Speed +10%
-  icon: {fileID: 0}
+  icon: {fileID: -5517222802052005911, guid: 2c7df5a95cf86e941bebfb72c046bdea, type: 3}
   echoType: 0
   rarity: 0
   category: 1

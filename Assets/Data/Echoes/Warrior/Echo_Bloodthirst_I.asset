@@ -19,7 +19,7 @@ MonoBehaviour:
 
     using a
     quadratic scaling curve.'
-  icon: {fileID: 0}
+  icon: {fileID: 1336901276024175779, guid: 2c7df5a95cf86e941bebfb72c046bdea, type: 3}
   echoType: 1
   rarity: 1
   category: 0

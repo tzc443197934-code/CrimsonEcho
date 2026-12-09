@@ -1,0 +1,542 @@
+fileFormatVersion: 2
+guid: 2c7df5a95cf86e941bebfb72c046bdea
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8808404292397022491
+    second: Echo_IconSheet_0
+  - first:
+      213: 7812093970393318197
+    second: Echo_IconSheet_1
+  - first:
+      213: -634273296587681784
+    second: Echo_IconSheet_2
+  - first:
+      213: -4758448301785395581
+    second: Echo_IconSheet_3
+  - first:
+      213: 1878234182221895591
+    second: Echo_IconSheet_4
+  - first:
+      213: -2079042155409260494
+    second: Echo_IconSheet_5
+  - first:
+      213: 8103198944651395592
+    second: Echo_IconSheet_6
+  - first:
+      213: -5517222802052005911
+    second: Echo_IconSheet_7
+  - first:
+      213: 1336901276024175779
+    second: Echo_IconSheet_8
+  - first:
+      213: -3040180159736281103
+    second: Echo_IconSheet_9
+  - first:
+      213: 3085807382382235901
+    second: Echo_IconSheet_10
+  - first:
+      213: 7227049896316096940
+    second: Echo_IconSheet_11
+  - first:
+      213: 9050421653827295482
+    second: Echo_IconSheet_12
+  - first:
+      213: -6959598008697293123
+    second: Echo_IconSheet_13
+  - first:
+      213: -1469569880945485403
+    second: Echo_IconSheet_14
+  - first:
+      213: 1188460829684439931
+    second: Echo_IconSheet_15
+  - first:
+      213: 1237682985343645950
+    second: Echo_IconSheet_16
+  - first:
+      213: -9134475132074138957
+    second: Echo_IconSheet_17
+  - first:
+      213: -4681545267108359531
+    second: Echo_IconSheet_18
+  - first:
+      213: 3930298956890789611
+    second: Echo_IconSheet_19
+  - first:
+      213: -1872444093724966249
+    second: Echo_IconSheet_20
+  - first:
+      213: 1319102700526841472
+    second: Echo_IconSheet_21
+  - first:
+      213: -6434136062198394834
+    second: Echo_IconSheet_22
+  - first:
+      213: -992930157781107974
+    second: Echo_IconSheet_23
+  - first:
+      213: -98557945104574485
+    second: Echo_IconSheet_24
+  - first:
+      213: -716757754195142590
+    second: Echo_IconSheet_25
+  - first:
+      213: -36997177412094542
+    second: Echo_IconSheet_26
+  - first:
+      213: -1435128514824279890
+    second: Echo_IconSheet_27
+  - first:
+      213: 2743918223449990297
+    second: Echo_IconSheet_28
+  - first:
+      213: -4470146796574044839
+    second: Echo_IconSheet_29
+  - first:
+      213: -321683557300311906
+    second: Echo_IconSheet_30
+  - first:
+      213: 2494723610231166396
+    second: Echo_IconSheet_31
+  - first:
+      213: -4633170759230061714
+    second: Echo_IconSheet_32
+  - first:
+      213: 1253179979290156381
+    second: Echo_IconSheet_33
+  - first:
+      213: 6300444331319220363
+    second: Echo_IconSheet_34
+  - first:
+      213: -1348583683275056256
+    second: Echo_IconSheet_35
+  - first:
+      213: -4140766365127535601
+    second: Echo_IconSheet_36
+  - first:
+      213: -9062079981943112990
+    second: Echo_IconSheet_37
+  - first:
+      213: -955890084836578142
+    second: Echo_IconSheet_38
+  - first:
+      213: 5475584274529629649
+    second: Echo_IconSheet_39
+  - first:
+      213: -2915422445750579151
+    second: Echo_IconSheet_40
+  - first:
+      213: 7193836240549374661
+    second: Echo_IconSheet_41
+  - first:
+      213: -6503174972925045677
+    second: Echo_IconSheet_42
+  - first:
+      213: 1977328124228688524
+    second: Echo_IconSheet_43
+  - first:
+      213: -1710081273661184753
+    second: Echo_IconSheet_44
+  - first:
+      213: 1651908352583884692
+    second: Echo_IconSheet_45
+  - first:
+      213: 654968208188308228
+    second: Echo_IconSheet_46
+  - first:
+      213: -3060391324688879060
+    second: Echo_IconSheet_47
+  - first:
+      213: -7995229465424906150
+    second: Echo_IconSheet_48
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Blade Mark I
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 724
+        width: 362
+        height: 362
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1db956f80dbd3a70800000000000000
+      internalID: 8808404292397022491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade Mark II
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 724
+        width: 362
+        height: 362
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 533c34963122a6c60800000000000000
+      internalID: 7812093970393318197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade Mark III
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 724
+        width: 362
+        height: 362
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 800106a1ccb9237f0800000000000000
+      internalID: -634273296587681784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon's Eye I
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 724
+        width: 362
+        height: 362
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38e450a1b7896fdb0800000000000000
+      internalID: -4758448301785395581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Iron Oath I
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 362
+        width: 362
+        height: 362
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a715549904d01a10800000000000000
+      internalID: 1878234182221895591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Seal of Life I
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 362
+        width: 362
+        height: 362
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 230c4c5cc22c523e0800000000000000
+      internalID: -2079042155409260494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Time Shard I
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 362
+        width: 362
+        height: 362
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8024440f188547070800000000000000
+      internalID: 8103198944651395592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wind Mark I
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 362
+        width: 362
+        height: 362
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ef3101d713ee63b0800000000000000
+      internalID: -5517222802052005911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bloodthirst I
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 362
+        height: 362
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3acff2990a0ad8210800000000000000
+      internalID: 1336901276024175779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ember Blade I
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 0
+        width: 362
+        height: 362
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f78ab5904c1fc5d0800000000000000
+      internalID: -3040180159736281103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "\u9501\u5B9A\u69FD\u4F4D"
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 0
+        width: 362
+        height: 362
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df0db28077df2da20800000000000000
+      internalID: 3085807382382235901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Echo_IconSheet_11
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 0
+        width: 362
+        height: 362
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca1d1f31793ab4460800000000000000
+      internalID: 7227049896316096940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 051c67dac0fd7a1409eb3b4ddfb2f788
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":4.0,"y":3.0},"gridSpriteSize":{"x":362.0,"y":362.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Blade Mark I: 8808404292397022491
+      Blade Mark II: 7812093970393318197
+      Blade Mark III: -634273296587681784
+      Bloodthirst I: 1336901276024175779
+      Echo_IconSheet_11: 7227049896316096940
+      Ember Blade I: -3040180159736281103
+      Falcon's Eye I: -4758448301785395581
+      Iron Oath I: 1878234182221895591
+      Seal of Life I: -2079042155409260494
+      Time Shard I: 8103198944651395592
+      Wind Mark I: -5517222802052005911
+      "\u9501\u5B9A\u69FD\u4F4D": 3085807382382235901
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

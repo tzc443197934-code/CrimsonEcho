@@ -285,6 +285,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 249440252a106ce4eabd6bf7fd875802, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuUI
+  backgroundImage: {fileID: 2800000, guid: b226a3643ad9a5641adfb20c018c10fc, type: 3}
 --- !u!4 &1365681993
 Transform:
   m_ObjectHideFlags: 0

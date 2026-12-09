@@ -34,6 +34,53 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private float visualWidth = 0.12f;
 
     private PlayerAim playerAim;
+
+    [Header("Attack Action Settings")]
+
+    // 基础攻击前摇时间
+    [SerializeField, Min(0f)]
+    private float attackWindup = 0.15f;
+
+    // 基础攻击后摇时间
+    [SerializeField, Min(0f)]
+    private float attackRecovery = 0.20f;
+
+    // 前摇期间的移动速度倍率
+    [SerializeField, Range(0f, 1f)]
+    private float windupMoveMultiplier = 0.2f;
+
+    // 后摇期间的移动速度倍率
+    [SerializeField, Range(0f, 1f)]
+    private float recoveryMoveMultiplier = 0.5f;
+
+    // 是否允许冲刺取消攻击动作
+    [SerializeField]
+    private bool allowDashCancel = true;
+
+    // 普通攻击状态
+    public enum AttackState
+    {
+        Idle,
+        Windup,
+        Recovery
+    }
+
+    [Header("Attack Runtime State")]
+
+    [SerializeField]
+    private AttackState currentAttackState =
+        AttackState.Idle;
+
+    // 当前动作阶段的剩余时间
+    [SerializeField]
+    private float actionTimer;
+
+    // 本次攻击计算出的实际后摇时间
+    private float activeRecoveryDuration;
+
+    // 暂时解除攻击动作约束
+    private bool ignoreAttackRestrictions;
+
     private PlayerMovement playerMovement;
 
     // 玩家统一属性组件
@@ -45,6 +92,39 @@ public class PlayerCombat : MonoBehaviour
 
     private float attackTimer;
     private float visualTimer;
+
+    // 当前攻击状态
+    public AttackState CurrentAttackState =>
+        currentAttackState;
+
+    // 是否正在执行攻击动作
+    public bool IsAttacking =>
+        currentAttackState != AttackState.Idle;
+
+    // 当前状态是否允许发动冲刺
+    public bool CanDashDuringAttack =>
+        !isActiveAndEnabled ||
+        !IsAttacking ||
+        allowDashCancel;
+
+    // 根据攻击阶段返回移动速度倍率
+    public float AttackMoveMultiplier
+    {
+        get
+        {
+            switch (currentAttackState)
+            {
+                case AttackState.Windup:
+                    return windupMoveMultiplier;
+
+                case AttackState.Recovery:
+                    return recoveryMoveMultiplier;
+
+                default:
+                    return 1f;
+            }
+        }
+    }
 
     // 防止同一个敌人在一次攻击中被重复命中
     private HashSet<Health> hitTargets =
@@ -126,33 +206,217 @@ public class PlayerCombat : MonoBehaviour
 
     private void LateUpdate()
     {
-        // 暂停游戏时不执行攻击
+        // 暂停游戏时不更新战斗状态
         if (Time.timeScale <= 0f)
             return;
 
-        // 更新攻击冷却时间
+        // 更新攻击冷却
         attackTimer = Mathf.Max(
             0f,
             attackTimer - Time.deltaTime
         );
 
+        // 更新攻击视觉特效
         UpdateAttackVisual();
 
-        // 冲刺期间暂时禁止攻击
+        // 冲刺期间禁止普通攻击
         if (playerMovement.IsDashing)
+        {
+            CancelAttack();
+            return;
+        }
+
+        // 已请求冲刺，等待物理更新正式执行
+        if (playerMovement.IsDashRequested)
             return;
 
-        // 按住鼠标左键进行连续攻击
+        // 更新当前攻击动作
+        if (IsAttacking)
+        {
+            UpdateAttackAction();
+            return;
+        }
+
+        // 按住鼠标左键进行连续普通攻击
         if (Mouse.current != null &&
             Mouse.current.leftButton.isPressed &&
             attackTimer <= 0f)
         {
-            PerformAttack();
-
-            attackTimer = attackInterval;
+            BeginAttack();
         }
     }
 
+    // 开始一次普通攻击
+    private void BeginAttack()
+    {
+        // 防止攻击动作重复开始
+        if (IsAttacking ||
+            attackTimer > 0f ||
+            playerMovement.IsDashing)
+        {
+            return;
+        }
+
+        // 攻击开始时立即进入冷却
+        // 防止通过取消动作刷新攻击间隔
+        attackTimer = Mathf.Max(
+            0.01f,
+            attackInterval
+        );
+
+        // 解除动作约束时直接执行攻击
+        // 仍然保留正常攻击间隔
+        if (ignoreAttackRestrictions)
+        {
+            PerformAttack();
+            return;
+        }
+
+        float attackSpeed = 1f;
+
+        // 获取经过残响和攻速上限计算的属性
+        if (playerStats != null &&
+            playerStats.IsInitialized)
+        {
+            StatValues stats =
+                playerStats.FinalStats;
+
+            attackSpeed = Mathf.Max(
+                0.01f,
+                Mathf.Min(
+                    stats.attackSpeed,
+                    stats.attackSpeedCap
+                )
+            );
+        }
+
+        // 攻速越快，前摇和后摇越短
+        float windupDuration =
+            attackWindup / attackSpeed;
+
+        float recoveryDuration =
+            attackRecovery / attackSpeed;
+
+        // 避免动作总时长超过实际攻击周期
+        float totalDuration =
+            windupDuration + recoveryDuration;
+
+        if (totalDuration > attackTimer)
+        {
+            float scale =
+                attackTimer / totalDuration;
+
+            windupDuration *= scale;
+            recoveryDuration *= scale;
+        }
+
+        // 保存本次攻击使用的后摇时间
+        activeRecoveryDuration =
+            recoveryDuration;
+
+        // 进入攻击前摇
+        currentAttackState =
+            AttackState.Windup;
+
+        actionTimer = windupDuration;
+
+        // 前摇为0时直接释放攻击
+        if (actionTimer <= 0f)
+            ReleaseAttack();
+    }
+
+
+    // 更新当前攻击动作
+    private void UpdateAttackAction()
+    {
+        actionTimer = Mathf.Max(
+            0f,
+            actionTimer - Time.deltaTime
+        );
+
+        // 动作阶段尚未完成
+        if (actionTimer > 0f)
+            return;
+
+        switch (currentAttackState)
+        {
+            case AttackState.Windup:
+
+                // 前摇结束，释放攻击
+                ReleaseAttack();
+                break;
+
+            case AttackState.Recovery:
+
+                // 后摇结束，恢复自由行动
+                FinishAttack();
+                break;
+        }
+    }
+
+
+    // 正式释放攻击
+    private void ReleaseAttack()
+    {
+        // 防止同一次攻击重复执行伤害
+        if (currentAttackState !=
+            AttackState.Windup)
+        {
+            return;
+        }
+
+        // 先进入后摇状态
+        // 防止击杀升级或残响弹窗造成状态异常
+        currentAttackState =
+            AttackState.Recovery;
+
+        actionTimer =
+            activeRecoveryDuration;
+
+        // 执行已有的攻击与伤害计算
+        PerformAttack();
+
+        // 后摇为0时立即恢复自由行动
+        if (actionTimer <= 0f)
+            FinishAttack();
+    }
+
+
+    // 完成当前攻击动作
+    private void FinishAttack()
+    {
+        currentAttackState =
+            AttackState.Idle;
+
+        actionTimer = 0f;
+        activeRecoveryDuration = 0f;
+    }
+
+
+    // 取消当前攻击动作
+    public void CancelAttack()
+    {
+        FinishAttack();
+
+        // 清除仍在显示的攻击特效
+        visualTimer = 0f;
+
+        if (attackVisual != null)
+            attackVisual.enabled = false;
+
+        // 不清除攻击冷却
+        // 防止利用冲刺进行无限攻击
+    }
+
+
+    // 控制是否解除攻击动作约束
+    // 为未来主动技能与特殊残响预留接口
+    public void SetIgnoreAttackRestrictions(
+        bool ignore
+    )
+    {
+        ignoreAttackRestrictions = ignore;
+    }
 
     private void PerformAttack()
     {
@@ -290,8 +554,13 @@ public class PlayerCombat : MonoBehaviour
 
     private void OnDisable()
     {
-        // 禁用战斗组件时隐藏攻击特效
-        if (attackVisual != null)
-            attackVisual.enabled = false;
+        // 死亡或禁用战斗组件时清除攻击状态
+        CancelAttack();
+
+        // 清除剩余攻击冷却
+        attackTimer = 0f;
+
+        // 清除临时动作强化状态
+        ignoreAttackRestrictions = false;
     }
 }

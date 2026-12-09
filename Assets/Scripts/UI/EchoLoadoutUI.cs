@@ -24,7 +24,7 @@ public class EchoLoadoutUI : MonoBehaviour
 
     [SerializeField]
     private Vector2 panelOffset =
-        new Vector2(30f, -30f);
+        new Vector2(-30f, -30f);
 
     [SerializeField]
     private float slotSize = 72f;
@@ -149,12 +149,12 @@ public class EchoLoadoutUI : MonoBehaviour
             + slotSpacing * 4f
             + 24f;
 
-        // 残响栏位于屏幕左上角
+        // 残响栏位于屏幕右上角
         panel = CreateRect(
             "EchoLoadoutPanel",
             transform,
-            new Vector2(0f, 1f),
-            new Vector2(0f, 1f),
+            new Vector2(1f, 1f),
+            new Vector2(1f, 1f),
             panelOffset,
             new Vector2(panelWidth, slotSize + 70f)
         );

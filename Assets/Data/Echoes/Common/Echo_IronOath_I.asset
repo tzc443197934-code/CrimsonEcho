@@ -16,7 +16,7 @@ MonoBehaviour:
   echoName: "\u94A2\u94C1\u8A93\u7EA6 I"
   englishName: Iron Oath I
   description: Defense +5
-  icon: {fileID: 0}
+  icon: {fileID: 1878234182221895591, guid: 2c7df5a95cf86e941bebfb72c046bdea, type: 3}
   echoType: 0
   rarity: 0
   category: 2

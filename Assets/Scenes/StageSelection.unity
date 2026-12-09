@@ -241,6 +241,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StageSelectionUI
   database: {fileID: 11400000, guid: bddcc87ff5810404086d5a93db09cd41, type: 2}
+  mapBackground: {fileID: 2800000, guid: 54a1565008f3aaf42b7dd7e08a1dc017, type: 3}
+  stageArtworks:
+  - stage: {fileID: 11400000, guid: e2a689731ad9c2e4f83e7160a2084161, type: 2}
+    image: {fileID: 2800000, guid: 445ba2b102ec63f4ab532cb37ab90f98, type: 3}
+  - stage: {fileID: 11400000, guid: 41eb33fe288453e499b20e2cbc18a9fc, type: 2}
+    image: {fileID: 2800000, guid: b7cac10d54576dc4eb706c152e47a6a6, type: 3}
+  - stage: {fileID: 11400000, guid: 983b40e35285b2d478ab2765f7a1499e, type: 2}
+    image: {fileID: 2800000, guid: 5e3be27be5f8ab74ebc775f065a27850, type: 3}
 --- !u!4 &2091298274
 Transform:
   m_ObjectHideFlags: 0

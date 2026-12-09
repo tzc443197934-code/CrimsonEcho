@@ -19,7 +19,7 @@ MonoBehaviour:
 
     per second for
     3 seconds. Maximum 2 stacks.'
-  icon: {fileID: 0}
+  icon: {fileID: -3040180159736281103, guid: 2c7df5a95cf86e941bebfb72c046bdea, type: 3}
   echoType: 1
   rarity: 1
   category: 0
