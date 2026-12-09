@@ -2,9 +2,9 @@
 
 ![Engine](https://img.shields.io/badge/Engine-Unity%206.3%20LTS-black)
 ![Language](https://img.shields.io/badge/Language-C%23-512BD4)
-![Version](https://img.shields.io/badge/Version-v0.4.0-blue)
+![Version](https://img.shields.io/badge/Version-v0.5.0-blue)
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
-![Portfolio](https://img.shields.io/badge/Portfolio%20Demo-68%25-green)
+![Portfolio](https://img.shields.io/badge/Portfolio%20Demo-78%25-green)
 
 > An original dark fantasy action RPG focused on class-based combat, persistent character progression, Echo-driven build customization, and narrative-driven stages.
 >
@@ -18,11 +18,11 @@ Crimson Echo is an independently developed action RPG built with Unity and C#.
 
 The project explores the integration of real-time combat, class-based progression, customizable character builds, and persistent campaign progression.
 
-The planned visual direction combines semi-pixel art with a 2D top-down perspective.
+The established visual direction combines medium-detail pixel art with a 2D top-down perspective.
 
 《绯月回响》是一款使用 Unity 与 C# 开发的原创独立动作角色扮演游戏。
 
-项目围绕实时动作战斗、职业成长、残响构筑、剧情驱动关卡与持续存档展开，计划采用半像素风格与 2D 俯视角表现。
+项目围绕实时动作战斗、职业成长、残响构筑、剧情驱动关卡与持续存档展开，采用中等精度像素美术与 2D 俯视角表现。
 
 | Item / 项目 | Details / 内容 |
 | --- | --- |
@@ -34,9 +34,9 @@ The planned visual direction combines semi-pixel art with a 2D top-down perspect
 | Engine / 游戏引擎 | Unity 6.3 LTS |
 | Language / 编程语言 | C# |
 | Development Type / 开发形式 | Independent Development / 独立开发 |
-| Current Version / 当前版本 | v0.4.0 |
+| Current Version / 当前版本 | v0.5.0 |
 | Development Status / 开发状态 | Alpha Prototype |
-| Portfolio Demo Progress / 展示版进度 | Approximately 68% |
+| Portfolio Demo Progress / 展示版进度 | Approximately 78% |
 | Target Platform / 目标平台 | PC |
 
 ---
@@ -249,6 +249,10 @@ Implemented features include:
 - Improved dash collision handling.
 - Standard, veteran and elite enemy variants.
 - Initial enemy statistics and experience balancing.
+- Grid-based enemy navigation and obstacle avoidance.
+- Enemy separation and improved melee positioning.
+- Ranged enemy retreat behavior, including archer and shaman variants.
+- Improved dash destination collision checks.
 
 中文：
 
@@ -268,13 +272,17 @@ Implemented features include:
 - 冲刺碰撞机制优化。
 - 普通、老兵及精英怪物变体。
 - 初步敌人数值与经验收益平衡。
+- 基于网格的敌人寻路及障碍物规避。
+- 敌人分离与近战站位优化。
+- 弓箭手和萨满等远程敌人的撤离机制。
+- 冲刺终点碰撞判定优化。
 
 ### Planned Combat Improvements | 后续战斗优化
 
 - Configurable attack windup and recovery phases.
 - Class-specific combat action constraints.
 - Improved player animation and hit feedback.
-- Ranged and special enemy attack patterns.
+- Additional ranged and special enemy attack patterns.
 - Advanced enemy and boss encounters.
 - Further combat pacing and numerical balancing.
 
@@ -283,7 +291,7 @@ Implemented features include:
 - 可配置的攻击前摇与后摇。
 - 不同职业的战斗动作约束。
 - 玩家角色动画及受击反馈优化。
-- 远程敌人与特殊攻击机制。
+- 更多远程敌人与特殊攻击机制。
 - 高级敌人与Boss战斗。
 - 战斗节奏及数值进一步平衡。
 
@@ -331,9 +339,9 @@ Main Menu -> Stage Selection -> Battle Preparation -> Battle -> Stage Result
 
 主菜单 -> 关卡选择 -> 战斗备战 -> 正式战斗 -> 关卡结算
 
-The current campaign uses prototype battle content. Distinct narrative-driven maps, progression triggers, enemy spawning systems, and formal encounters are planned for subsequent development.
+Border Outpost (Stage 01-01) now has a dedicated playable prototype map with sequential regional encounters, enemy activation, gate progression, camera following, and objective tracking. Broken Gate and Forest Outskirts have stage definitions and preview artwork; their dedicated battle maps remain planned.
 
-当前战役仍使用原型战斗内容，后续将制作独立剧情地图、区域推进触发、怪物刷新及正式战斗内容。
+边境哨站（01-01）已拥有独立可游玩的原型地图，支持区域遭遇战、敌人激活、门禁推进、摄像机跟随与目标追踪。破碎城门和森林外围已具有关卡数据及预览美术，独立战斗地图仍待制作。
 
 ---
 
@@ -350,6 +358,7 @@ The project includes a JSON-based persistent save system with three independent 
 - Continue game.
 - Save slot selection.
 - Three independent save slots.
+- Individual save slot deletion with confirmation.
 - Character progression persistence.
 - Echo progression persistence.
 - Campaign progression persistence.
@@ -361,6 +370,7 @@ The project includes a JSON-based persistent save system with three independent 
 - 继续游戏。
 - 存档选择。
 - 三个独立存档位。
+- 单独存档删除与二次确认。
 - 角色成长数据保存。
 - 残响成长数据保存。
 - 关卡进度保存。
@@ -381,9 +391,9 @@ Visual references are used to explore character scale, spatial readability, envi
 
 其他游戏的视觉表现仅用于参考角色比例、空间可读性、场景构图及战斗反馈，不改变本项目独立设计的核心玩法与成长体系。
 
-Current characters, enemies and environments use temporary prototype assets.
+The main menu, world map, preparation screen, combat HUD, Echo selection, pause menu and battle results have been visually redesigned. Three class portraits, world map artwork, three stage previews and an initial Echo icon set have been added or prepared. In-game character sprites, enemy sprites, animation sequences and battlefield environmental artwork remain in development.
 
-当前角色、敌人与场景仍主要使用临时原型资源。
+主菜单、世界地图、备战界面、战斗HUD、残响选择、暂停及结算界面已完成视觉重制。已加入或制作三职业立绘、世界地图、前三关预览以及首批残响图标。战斗内角色、敌人、动作动画及地图环境美术仍在开发中。
 
 ---
 
@@ -425,13 +435,13 @@ Current characters, enemies and environments use temporary prototype assets.
 
 ## 11. Development Progress | 开发进度
 
-Current milestone: v0.4.0
+Current milestone: v0.5.0 (Pre-Alpha development preview)
 
-Estimated portfolio demonstration completion: approximately 68%.
+Estimated first-stage portfolio demonstration completion: approximately 78% (subjective development estimate, not full-game completion).
 
-当前开发里程碑：v0.4.0
+当前开发里程碑：v0.5.0
 
-预计实习展示版本完成度：约68%。
+预计第一关实习展示版完成度：约78%（主观开发估算，并非完整游戏完成度）。
 
 ### Completed | 已完成
 
@@ -464,6 +474,13 @@ Estimated portfolio demonstration completion: approximately 68%.
 - [x] Dash collision improvements
 - [x] Initial enemy statistics and experience balancing
 - [x] Standard, veteran and elite Goblin variants
+- [x] Enemy navigation, separation and ranged retreat / 敌人寻路、分离与远程撤离
+- [x] First dedicated prototype stage and region progression / 第一关原型与区域推进
+- [x] Camera following and objective HUD / 摄像机与目标显示
+- [x] Save slot deletion / 存档删除
+- [x] Main menu, world map, preparation and battle UI redesign / 主要界面重制
+- [x] Three class portraits and stage preview artwork / 三职业立绘及关卡预览
+- [x] Initial Echo icon artwork / 首批残响图标素材
 
 ### Upcoming | 后续开发
 
@@ -471,14 +488,13 @@ Estimated portfolio demonstration completion: approximately 68%.
 - [ ] Class-specific combat mechanics
 - [ ] Player attack windup and recovery
 - [ ] Additional enemy types and attack patterns
-- [ ] Map progression and encounter triggers
-- [ ] Enemy spawning and wave systems
-- [ ] Formal narrative-driven stages
+- [ ] Expanded region encounters and additional enemy waves
+- [ ] Additional dedicated narrative-driven stages
 - [ ] Boss encounter design
 - [ ] Advanced Echo mechanics and fusion
 - [ ] Finalized character artwork and animations
 - [ ] Environment artwork
-- [ ] UI and visual presentation improvements
+- [ ] Echo icon integration verification and final UI typography, frames and visual polish
 - [ ] Sound effects and background music
 - [ ] Comprehensive combat and numerical balancing
 - [ ] Standalone playable portfolio demonstration
@@ -491,6 +507,7 @@ Estimated portfolio demonstration completion: approximately 68%.
 | --- | --- |
 | v0.3.0 | Character progression, Echo systems and campaign foundation / 角色成长、残响系统与关卡框架 |
 | v0.4.0 | Campaign gameplay loop, save slots and initial combat improvements / 关卡流程闭环、多存档与初步战斗优化 |
+| v0.5.0 | Enemy AI, regional progression and pixel UI overhaul / 敌人AI、区域推进与像素界面重制 |
 
 [View Releases / 查看版本记录](../../releases)
 
@@ -550,11 +567,11 @@ Core gameplay direction, system design decisions, progression rules, parameter c
 
 Crimson Echo is an active development project and is not yet a finished commercial game.
 
-The core campaign loop is now functional. Subsequent development will focus on additional combat mechanics, formal gameplay content, original visual assets, and comprehensive gameplay balancing.
+The core campaign loop and first-stage prototype are functional. The next portfolio milestone targets a polished first-stage standalone demonstration, including character and enemy sprites, animations, battlefield artwork, audio and combat balancing.
 
 《绯月回响》目前仍处于持续开发阶段，并非已经完成的商业游戏。
 
-现阶段核心关卡流程已经实现闭环，后续开发将重点完善战斗机制、正式游戏内容、原创美术资源以及整体玩法平衡。
+现阶段核心关卡流程与第一关原型已实现闭环。下一展示版里程碑将重点完成角色与敌人美术、动作动画、战斗地图、音效及数值手感调整，并提供独立可运行的第一关试玩版本。
 
 ---
 
